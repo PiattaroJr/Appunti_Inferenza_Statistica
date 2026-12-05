@@ -1,13 +1,13 @@
 # Appunti di Inferenza Statistica
 
 <p align="center">
-  <a href="https://PiattaroJr.github.io/Appunti_Inferenza_Statistica/">
+  <a href="https://PiattaroJr.github.io/Appunti_Inferenza_Statistica/appunti_Inferenza.html">
     <img src="https://img.shields.io/badge/Apri%20gli%20appunti-Inferenza%20Statistica-1f3a5f?style=for-the-badge&logo=readthedocs&logoColor=white" alt="Apri gli appunti">
   </a>
 </p>
 
 <p align="center">
-  <a href="https://TUO-UTENTE.github.io/appunti-inferenza/">https://TUO-UTENTE.github.io/appunti-inferenza/</a>
+  <a href="https://PiattaroJr.github.io/Appunti_Inferenza_Statistica/appunti_Inferenza.html">https:PiattaroJr.github.io/Appunti_Inferenza_Statistica/appunti_Inferenza.html</a>
 </p>
 
 Appunti interattivi del corso di Inferenza Statistica, scritti in R Markdown: formule dimostrate passo per passo, grafici ed esempi svolti con il codice R. Si leggono comodamente anche dal telefono.
