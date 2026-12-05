@@ -1,0 +1,316 @@
+# Lezione 7: Test non parametrici
+
+<!-- File child: niente YAML qui. Il setup (librerie, tema, palette) è nel file principale. -->
+
+::: {.nota}
+**Fonte e convenzioni.** Slide *Test non parametrici*, nella versione estratta da NotebookLM. Le formule (medie e varianze delle statistiche, identità tra $W$ e $U$, valori critici asintotici) sono dimostrate; sono dati per buoni i risultati che le slide non dimostrano (efficienza di Wilcoxon, convergenza del chi-quadrato di Pearson, legge asintotica di Kolmogorov-Smirnov, proprietà distribution-free). L'estratto non riporta i dati originali delle slide (le 15 differenze della diuresi e la graduatoria delle 25 osservazioni): per gli esempi parto dalle statistiche calcolate. L'unico grafico è illustrativo e aggiunto da me. Come nelle lezioni precedenti, dico "non rifiuto" invece di "accetto".
+:::
+
+## Test parametrici e non parametrici
+
+I test parametrici assumono che le osservazioni formino un campione casuale da una popolazione con distribuzione nota (ad esempio la Normale) e si basano sulla stima dei suoi parametri (media, varianza). Quando i dati **non soddisfano queste assunzioni**, o sono misurati su scala qualitativa *ordinale*, i test parametrici diventano inaffidabili e si usano i test **non parametrici** (*distribution-free*, liberi da distribuzione). Si basano prevalentemente sui **segni**, sui **ranghi** o sulle **precedenze**.
+
+In questi test si fa riferimento alla **mediana** $Me$ invece che alla media, per tre motivi:
+
+1. è calcolabile anche per dati ordinali;
+2. è una misura di posizione **robusta**, non influenzata dai valori anomali;
+3. per distribuzioni simmetriche (come la Normale) media e mediana coincidono.
+
+## Test dei segni
+
+**Ambiti di applicazione**: (1) un campione, per verificare se la mediana $M_X$ differisce da un valore fissato $Me_0$ (con $D=X-Me_0$); (2) dati appaiati, per confrontare un gruppo prima e dopo un trattamento quando la normalità delle differenze non è sostenibile (con $D=Y-X$). Il test verifica l'ipotesi sulla mediana delle differenze,
+$$H_0:M_D=0\quad\text{contro}\quad H_1:M_D>0\ (\text{o }<0,\ \neq0).$$
+
+::: {.definizione}
+**Statistica del test dei segni.** $S_c=\sum_{i=1}^nI(D_i>0)$ è il numero di differenze **strettamente positive**. Le differenze nulle si escludono, riducendo $n$ di conseguenza.
+:::
+
+::: {.teorema}
+**Distribuzione sotto $H_0$.** $S_c\sim\text{Bin}(n,\tfrac12)$. Per $n>10$ si approssima con la Normale, con correzione di continuità:
+$$Z=\frac{2(S_c-n/2-0.5)}{\sqrt n}\stackrel A\sim N(0,1).$$
+:::
+
+::: {.ricorda}
+$\text{Bin}(n,p)$ ha media $np$ e varianza $np(1-p)$. Per una v.c. a valori interi, $P(S\ge s)=P(S\ge s-0.5)$: la **correzione di continuità** approssima l'area dell'istogramma a partire da $s-0.5$.
+:::
+
+::: {.dimostrazione}
+**Binomiale.** Sotto $H_0$ la mediana di $D_i$ è 0, quindi $P(D_i>0)=P(D_i<0)=\frac12$ (le differenze nulle sono state escluse). Le $D_i$ sono indipendenti, quindi gli indicatori $I(D_i>0)$ sono $n$ v.c. $\text{Ber}(\tfrac12)$ indipendenti e la loro somma è $\text{Bin}(n,\tfrac12)$.
+
+**Approssimazione.** Con $p=\frac12$: $E(S_c)=\frac n2$ e $\operatorname{Var}(S_c)=\frac n4$, cioè $\sigma=\frac{\sqrt n}2$. Per l'alternativa destra si rifiuta per $S_c$ grande, e con la correzione
+$$Z=\frac{S_c-0.5-n/2}{\sqrt n/2}=\frac{2(S_c-n/2-0.5)}{\sqrt n}.$$
+:::
+
+**Svantaggio**: il test usa solo il segno delle differenze e ne trascura l'ampiezza, quindi ha una potenza inferiore ad altri test non parametrici.
+
+::: {.esempio}
+**Esempio 1: diuresi prima e dopo un diuretico.** Su $n=15$ pazienti si misura la diuresi prima ($X$) e dopo ($Y$) il farmaco. Con $D=Y-X$ si testa $H_0:M_D=0$ contro $H_1:M_D>0$ ($\alpha=0.05$). Si osservano 10 differenze positive e 5 negative.
+:::
+
+La statistica è $S_c=10$. Con $n=15>10$:
+$$Z=\frac{2(10-7.5-0.5)}{\sqrt{15}}=\frac4{\sqrt{15}}\simeq1.03.$$
+Il valore critico unilaterale è $z_{0.05}=1.65$: poiché $1.03<1.65$, **non si rifiuta** $H_0$. Il test dei segni, scartando l'intensità delle differenze, non evidenzia un effetto significativo.
+
+```{r l7-segni-esatto}
+# p-value esatto (binomiale) e approssimato (normale) del test dei segni
+n <- 15; sc <- 10
+z <- 2 * (sc - n / 2 - 0.5) / sqrt(n)
+c(z = z,
+  p_esatto = 1 - pbinom(sc - 1, n, 0.5),    # P(S_c >= 10 | n = 15, p = 0.5)
+  p_normale = 1 - pnorm(z))
+```
+
+## Test dei ranghi con segno di Wilcoxon (test $V$)
+
+::: {.definizione}
+**Rango.** È la posizione occupata da un'osservazione nella serie ordinata in senso crescente. In presenza di valori uguali (*ties*, pareggi) si assegna a ciascuno la **media dei ranghi** che avrebbero occupato se fossero stati distinti.
+:::
+
+```{r l7-ranghi-ties}
+# Ranghi con pareggi: i due valori uguali (25.4) occupano le posizioni 2 e 3,
+# e ricevono entrambi il rango medio 2.5
+x <- c(21.3, 25.4, 25.4, 30.1)
+rank(x)
+```
+
+**Principio**: supera il limite del test dei segni usando anche l'**intensità** delle differenze, tramite i ranghi dei loro valori assoluti.
+
+::: {.definizione}
+**Statistica $V$ di Wilcoxon.**
+
+1. Si calcolano le $D_i$ escludendo quelle nulle (e riducendo $n$).
+2. Si ordinano i valori assoluti $|D_i|$ e si assegnano i ranghi $r(|D_i|)$.
+3. Si restituisce a ogni rango il segno della differenza originale.
+4. $V$ è la somma dei ranghi delle sole differenze **positive**:
+$$V=\sum_{i=1}^nr(|D_i|)\,I(D_i>0).$$
+:::
+
+::: {.teorema}
+**Media e varianza sotto $H_0$.**
+$$E(V)=\mu_V=\frac{n(n+1)}4,\qquad\operatorname{Var}(V)=\sigma_V^2=\frac{n(n+1)(2n+1)}{24}.$$
+Per $n>15$ si usa l'approssimazione normale con correzione di continuità:
+$$Z=\frac{V-\mu_V-0.5}{\sigma_V}\stackrel A\sim N(0,1).$$
+:::
+
+::: {.ricorda}
+- Le somme dei primi $n$ interi: $\sum_{k=1}^nk=\frac{n(n+1)}2$ e $\sum_{k=1}^nk^2=\frac{n(n+1)(2n+1)}6$.
+- Sotto $H_0$ la distribuzione di $D$ è simmetrica attorno a 0 e continua: il segno di ciascuna $D_i$ è $\pm$ con probabilità $\frac12$, **indipendentemente** dal suo valore assoluto (e quindi dal suo rango).
+- Per v.c. indipendenti la varianza della somma è la somma delle varianze.
+:::
+
+::: {.dimostrazione}
+I ranghi $|D_i|$ assumono ciascuno uno dei valori $1,2,\dots,n$ una sola volta. Posto $B_k=1$ se il valore assoluto di rango $k$ ha segno positivo (altrimenti $0$), si può scrivere
+$$V=\sum_{k=1}^nk\,B_k,$$
+con $B_1,\dots,B_n$ indipendenti e $\text{Ber}(\tfrac12)$ (per i segni indipendenti dai ranghi). Allora $E(B_k)=\frac12$ e $\operatorname{Var}(B_k)=\frac12\cdot\frac12=\frac14$, quindi
+$$E(V)=\sum_{k=1}^nk\cdot\frac12=\frac12\cdot\frac{n(n+1)}2=\frac{n(n+1)}4,$$
+$$\operatorname{Var}(V)=\sum_{k=1}^nk^2\operatorname{Var}(B_k)=\frac14\cdot\frac{n(n+1)(2n+1)}6=\frac{n(n+1)(2n+1)}{24}.$$
+:::
+
+**Efficienza** (data per buona): rispetto al test $t$ di Student, l'efficienza relativa è molto alta per dati normali (circa il $95\%$) ed è nettamente superiore per distribuzioni non normali o a code pesanti.
+
+::: {.esempio}
+**Esempio 2: stessi dati della diuresi.** Ordinando i moduli $|D_i|$ e assegnando i ranghi, la somma dei ranghi delle differenze positive è $V=105$ (le 15 differenze non sono nell'estratto). Si testa $H_1:M_D>0$ con $\alpha=0.05$.
+:::
+
+Con $n=15$:
+$$\mu_V=\frac{15\cdot16}4=60,\qquad\sigma_V^2=\frac{15\cdot16\cdot31}{24}=310,\qquad\sigma_V=\sqrt{310}\simeq17.61.$$
+$$Z=\frac{105-60-0.5}{\sqrt{310}}=\frac{44.5}{17.61}\simeq2.52.$$
+Poiché $2.52>z_{0.05}=1.65$, **si rifiuta** $H_0$: il farmaco produce un aumento statisticamente significativo della diuresi (p-value $\simeq0.006$). Sugli stessi dati il test dei segni non rifiutava $H_0$: usare l'intensità delle differenze aumenta la potenza. Il massimo possibile di $V$ è $\frac{n(n+1)}2=120$, quindi $V=105$ indica che i ranghi grandi sono quasi tutti positivi.
+
+## Due campioni indipendenti: test $W$ di Wilcoxon e test $U$ di Mann-Whitney
+
+Siano $X_1,\dots,X_n$ e $Y_1,\dots,Y_m$ campioni indipendenti. Entrambi i test verificano $H_0:M_X=M_Y$. Si pone $N=n+m$.
+
+::: {.definizione}
+**Test $W$ (somma dei ranghi).** Si uniscono i due campioni in un unico insieme ordinato di $N$ osservazioni e si assegnano i ranghi da $1$ a $N$. $W$ è la somma dei ranghi associati al campione di ampiezza minore (qui $n\le m$):
+$$W=\sum_{i=1}^nr_i.$$
+:::
+
+::: {.teorema}
+**Media e varianza di $W$ sotto $H_0$.**
+$$\mu_W=\frac{n(n+m+1)}2,\qquad\sigma_W^2=\frac{nm(n+m+1)}{12}.$$
+Per $n+m>12$: $Z_t=\dfrac{W-\mu_W-0.5}{\sigma_W}\stackrel A\sim N(0,1)$.
+:::
+
+::: {.ricorda}
+Estraendo un campione casuale **senza reinserimento** di $n$ elementi da una popolazione finita di $N$ elementi con media $\bar\mu$ e varianza $\sigma^2_{pop}$ (calcolata con divisore $N$), la somma $S$ del campione ha
+$$E(S)=n\bar\mu,\qquad\operatorname{Var}(S)=n\,\sigma_{pop}^2\,\frac{N-n}{N-1}.$$
+:::
+
+::: {.dimostrazione}
+Sotto $H_0$ i due campioni provengono dalla stessa distribuzione, quindi ogni sottoinsieme di $n$ ranghi tra $\{1,\dots,N\}$ è ugualmente probabile come insieme dei ranghi del campione $X$: $W$ è la somma di un campione casuale senza reinserimento dalla popolazione $\{1,\dots,N\}$. Questa ha
+$$\bar\mu=\frac{N+1}2,\qquad\sigma_{pop}^2=\frac{\sum k^2}N-\bar\mu^2=\frac{(N+1)(2N+1)}6-\frac{(N+1)^2}4=\frac{(N+1)(N-1)}{12}.$$
+(per la somma dei quadrati: $\frac{N(N+1)(2N+1)}6$ diviso $N$). Quindi
+$$E(W)=n\,\frac{N+1}2=\frac{n(n+m+1)}2,$$
+$$\operatorname{Var}(W)=n\,\frac{(N+1)(N-1)}{12}\cdot\frac{N-n}{N-1}=\frac{n\,m\,(N+1)}{12}=\frac{nm(n+m+1)}{12},$$
+con $N-n=m$.
+:::
+
+::: {.definizione}
+**Test $U$ di Mann-Whitney (precedenze).** Si contano le coppie $(x_i,y_j)$ in cui un'osservazione di $Y$ precede una di $X$, $U_1=\#\{y_j<x_i\}$, e quelle in cui $X$ precede $Y$, $U_2=\#\{x_i<y_j\}$. Senza pareggi, $U_1+U_2=nm$. La statistica è $U=\min(U_1,U_2)$.
+:::
+
+::: {.teorema}
+**Legame esatto tra $W$ e $U$.** Se $U_1$ è il numero di precedenze di $Y$ su $X$, allora
+$$U_1=W-\frac{n(n+1)}2.$$
+Quindi $\mu_U=\frac{nm}2$ e $\sigma_U^2=\sigma_W^2=\frac{nm(n+m+1)}{12}$.
+:::
+
+::: {.dimostrazione}
+Ordino le $x$: $x_{(1)}<\dots<x_{(n)}$. Il rango di $x_{(i)}$ nel campione unito è $i$ più il numero di $y$ che la precedono: $r_i=i+\#\{y_j<x_{(i)}\}$. Sommando su $i$,
+$$W=\sum_{i=1}^ni+\sum_{i=1}^n\#\{y_j<x_{(i)}\}=\frac{n(n+1)}2+U_1.$$
+**Media e varianza.** $U_1$ differisce da $W$ per una costante, quindi $\operatorname{Var}(U_1)=\operatorname{Var}(W)$ e
+$$E(U_1)=\frac{n(n+m+1)}2-\frac{n(n+1)}2=\frac{n\,m}2=\mu_U.$$
+Poiché $U_2=nm-U_1$, anche $U_2$ ha media $nm/2$ e la stessa varianza.
+:::
+
+Per $n+m>12$ si usa $Z_t=\dfrac{U-\mu_U-0.5}{\sigma_U}\stackrel A\sim N(0,1)$, e i due test danno risultati identici.
+
+::: {.esempio}
+**Esempio 3: massa grassa e colesterolo.** Due campioni indipendenti: $X$ ($n=10$, colesterolo $<200$) e $Y$ ($m=15$, colesterolo $\ge200$). Si testa $H_0:M_X=M_Y$ contro $H_1:M_X\ne M_Y$ con $\alpha=0.05$. Il campione di 25 osservazioni è ordinato e ai valori uguali (ad esempio $25.4$) si assegna il rango medio $13.5$.
+:::
+
+**Test $W$.** La somma dei ranghi del campione più piccolo è $W=119$, quindi
+$$\mu_W=\frac{10(10+15+1)}2=130,\qquad\sigma_W^2=\frac{10\cdot15\cdot26}{12}=325,\qquad\sigma_W=\sqrt{325}\simeq18.03,$$
+$$Z_t=\frac{119-130-0.5}{\sqrt{325}}=\frac{-11.5}{18.03}\simeq-0.638.$$
+Il valore critico bilaterale è $\pm z_{0.025}=\pm1.96$: poiché $-1.96<-0.638<1.96$, **non si rifiuta** $H_0$ (le mediane non sono significativamente diverse).
+
+**Test $U$.** Con il legame esatto, $U_1=W-\frac{10\cdot11}2=119-55=64$; le precedenze opposte sono $U_2=150-64=86$ (con $U_1+U_2=10\cdot15=150$), quindi $U=\min(64,86)=64$. Inoltre $\mu_U=\frac{10\cdot15}2=75$ e $\sigma_U^2=325$, così
+$$Z_t=\frac{64-75-0.5}{\sqrt{325}}=-0.638,$$
+identico a quello di Wilcoxon: infatti $W-\mu_W=-11=U-\mu_U$ (perché $\mu_W-55=\mu_U$).
+
+::: {.attenzione}
+**Correzione di continuità.** La formula $Z=(W-\mu-0.5)/\sigma$ riduce la distanza dalla media solo quando $W\ge\mu$. Qui $W=119<\mu_W=130$, e la correzione corretta (riduce $|W-\mu|$ di $0.5$) è $+0.5$: $Z=\frac{119+0.5-130}{\sqrt{325}}=-0.582$. Il valore $-0.638$ della slide ha il segno della correzione "dalla parte sbagliata", ma cambia poco: la conclusione è la stessa (p-value $\simeq0.52$ contro $0.56$, in entrambi i casi molto maggiore di $0.05$). In generale conviene scrivere $Z=\operatorname{sgn}(W-\mu)\,\dfrac{|W-\mu|-0.5}{\sigma}$.
+:::
+
+## Test chi-quadrato di indipendenza
+
+Per due caratteri qualitativi $X$ e $Y$ con $r$ e $c$ modalità si verifica $H_0$: i due caratteri sono indipendenti. Si hanno frequenze osservate $n_{ij}$, con totali di riga $n_{i\cdot}$, di colonna $n_{\cdot j}$ e totale $n$.
+
+::: {.dimostrazione}
+**Frequenze teoriche.** Sotto indipendenza $P(A_i\cap B_j)=P(A_i)P(B_j)$. Stimando le due probabilità con le frequenze relative marginali, $\frac{n_{i\cdot}}n$ e $\frac{n_{\cdot j}}n$, il numero atteso di unità nella cella $(i,j)$ su $n$ è
+$$n_{ij}^*=n\cdot\frac{n_{i\cdot}}n\cdot\frac{n_{\cdot j}}n=\frac{n_{i\cdot}\,n_{\cdot j}}n.$$
+**Gradi di libertà** (conteggio): le celle sono $rc$ e il loro totale è fissato ($-1$); si stimano $(r-1)+(c-1)$ probabilità marginali indipendenti (ciascun insieme somma 1). Rimangono $rc-1-(r-1)-(c-1)=(r-1)(c-1)$.
+:::
+
+::: {.teorema}
+**Statistica di Pearson** (convergenza data per buona).
+$$\chi^2=\sum_{i=1}^r\sum_{j=1}^c\frac{(n_{ij}-n_{ij}^*)^2}{n_{ij}^*}\xrightarrow{d}\chi^2_{(r-1)(c-1)}.$$
+Si rifiuta l'indipendenza al livello $\alpha$ se $\chi^2\ge\chi^2_{\alpha,(r-1)(c-1)}$. La statistica è grande quando le frequenze osservate si discostano molto da quelle attese sotto indipendenza.
+:::
+
+::: {.definizione}
+**Indice di contingenza di Cramér.** Misura la forza dell'associazione (non solo la sua significatività):
+$$\phi^2=\frac{\chi^2}{n\,[\min(r,c)-1]}.$$
+Vale $0$ nel caso di indipendenza perfetta e cresce con l'associazione, fino a un massimo di $1$ (proprietà data per buona).
+:::
+
+::: {.esempio}
+**Esempio 4: aspirina ed emorragia.** Su $n=44$ pazienti dializzati si testa l'indipendenza tra trattamento ($X$) ed emorragia ($Y$) con $\alpha=0.05$.
+
+| | Emorragia sì | Emorragia no | Totale |
+|:--|:-:|:-:|:-:|
+| Placebo | 18 | 7 | 25 |
+| Aspirina | 6 | 13 | 19 |
+| Totale | 24 | 20 | 44 |
+:::
+
+Frequenze teoriche $n^*_{ij}=n_{i\cdot}n_{\cdot j}/n$: placebo/sì $\frac{25\cdot24}{44}=13.64$, placebo/no $\frac{25\cdot20}{44}=11.36$, aspirina/sì $\frac{19\cdot24}{44}=10.36$, aspirina/no $\frac{19\cdot20}{44}=8.64$ (tutte $\ge5$, quindi l'approssimazione è lecita). Quindi
+$$\chi^2=\frac{(18-13.64)^2}{13.64}+\frac{(7-11.36)^2}{11.36}+\frac{(6-10.36)^2}{10.36}+\frac{(13-8.64)^2}{8.64}\simeq1.393+1.673+1.835+2.200=7.10.$$
+Con $g=(2-1)(2-1)=1$ e $\alpha=0.05$, $\chi^2_{0.05,1}=3.841$. Poiché $7.10>3.841$, **si rifiuta** l'indipendenza: c'è un'associazione significativa tra uso di aspirina e insorgenza di emorragia. L'indice di Cramér è $\phi^2=\frac{7.10}{44\cdot(2-1)}\simeq0.16$, un'associazione significativa ma di forza moderata.
+
+```{r l7-chi2-aspirina}
+tab <- matrix(c(18, 7,
+                 6, 13), nrow = 2, byrow = TRUE,
+              dimnames = list(trattamento = c("placebo", "aspirina"),
+                              emorragia   = c("si", "no")))
+ris <- chisq.test(tab, correct = FALSE)   # senza correzione di Yates, come nelle slide
+ris$expected                               # frequenze teoriche
+c(chi2 = unname(ris$statistic), p = ris$p.value,
+  phi2 = unname(ris$statistic) / (sum(tab) * (min(dim(tab)) - 1)))
+```
+
+::: {.nota}
+Con i valori non arrotondati, $\chi^2=7.114$ (la slide, usando le frequenze arrotondate a due decimali, ottiene $7.10$), con p-value $\simeq0.008$.
+:::
+
+## Test sulla bontà di adattamento
+
+Verificano se i dati provengono da una specifica distribuzione teorica, $H_0:F(x)=F_0(x)$.
+
+### Test chi-quadrato di adattamento (Pearson)
+
+Si usa per distribuzioni discrete o continue con dati raggruppati in $k$ classi, con $n_i$ frequenze osservate e $np_i$ attese sotto $H_0$:
+$$\chi^2=\sum_{i=1}^k\frac{(n_i-np_i)^2}{np_i}\xrightarrow{d}\chi^2_g.$$
+
+- $g=k-1$ se tutti i parametri della distribuzione teorica sono noti;
+- $g=k-1-m$ se si stimano $m$ parametri dai dati raggruppati con massima verosimiglianza.
+
+La convergenza è un risultato dato per buono. Il conteggio dei gradi di libertà è lo stesso visto per il test di indipendenza: le $k$ frequenze hanno totale fissato $n$ (perdono 1 grado di libertà) e ogni parametro stimato ne toglie un altro. L'approssimazione è valida se $np_i\ge5$ in ogni classe (altrimenti si accorpano le classi).
+
+### Test di Kolmogorov-Smirnov (un campione)
+
+Per variabili casuali **continue**: misura la massima distanza in valore assoluto tra la funzione di ripartizione empirica $F_n(x)=\frac1n\sum_{i=1}^nI(X_i\le x)$ e quella teorica $F_0(x)$:
+$$D_n=\sup_{-\infty<x<+\infty}|F_n(x)-F_0(x)|.$$
+**Proprietà fondamentale** (data per buona): sotto $H_0$ la distribuzione di $D_n$ **non dipende** da $F_0$ (*distribution-free*, per $F_0$ continua), quindi le soglie sono le stesse per qualsiasi distribuzione teorica.
+
+::: {.ricorda}
+**Legge asintotica di Kolmogorov** (data per buona): per $n$ grande, $P\big(\sqrt n\,D_n\ge d\big)\simeq2e^{-2d^2}$ per $d$ non troppo piccolo (primo termine della serie di Kolmogorov).
+:::
+
+::: {.teorema}
+**Valore critico asintotico.** Si rifiuta $H_0$ al livello $\alpha$ se
+$$D_n\ge\frac{d_\alpha}{\sqrt n},\qquad d_\alpha=\sqrt{-\frac12\log\frac\alpha2}.$$
+:::
+
+::: {.dimostrazione}
+Si impone $P(\sqrt nD_n\ge d_\alpha)=\alpha$ con la legge asintotica: $2e^{-2d_\alpha^2}=\alpha$, cioè $e^{-2d_\alpha^2}=\frac\alpha2$. Passando ai logaritmi, $-2d_\alpha^2=\log\frac\alpha2$, quindi $d_\alpha^2=-\frac12\log\frac\alpha2$. Ad esempio $d_{0.05}=\sqrt{-\frac12\log0.025}=\sqrt{1.844}=1.358$ e $d_{0.01}=1.628$.
+:::
+
+```{r l7-ks-grafico, fig.cap="Distanza di Kolmogorov-Smirnov tra la ripartizione empirica di un campione di $n=20$ osservazioni e la $N(0,1)$ teorica (grafico illustrativo, dati simulati): il segmento rosso è $D_n$ nel punto di massimo scostamento.", fig.height=3.6, out.width="80%"}
+set.seed(7)
+x  <- sort(rnorm(20, mean = 0.4))
+n  <- length(x)
+F0 <- pnorm(x)
+
+d_piu  <- (1:n) / n - F0              # F_n(x_i) - F_0(x_i)
+d_meno <- F0 - (0:(n - 1)) / n        # F_0(x_i) - F_n(x_i -)
+Dn     <- max(d_piu, d_meno)
+i_max  <- which.max(pmax(d_piu, d_meno))
+y_alto <- if (d_piu[i_max] >= d_meno[i_max]) i_max / n else (i_max - 1) / n
+
+# Statistica, valore critico asintotico (alpha = 0.05) e controllo con ks.test()
+c(Dn = Dn, ks.test = unname(ks.test(x, "pnorm")$statistic),
+  critico = sqrt(-0.5 * log(0.05 / 2)) / sqrt(n))
+
+ggplot(data.frame(x = x), aes(x)) +
+  stat_ecdf(geom = "step", colour = col_principale, linewidth = 1) +
+  stat_function(fun = pnorm, colour = col_secondaria, linewidth = 1) +
+  annotate("segment", x = x[i_max], xend = x[i_max], y = F0[i_max], yend = y_alto,
+           colour = col_rifiuto, linewidth = 1.3) +
+  labs(x = "x", y = "ripartizione")
+```
+
+### Test di Smirnov (due campioni indipendenti)
+
+Confronta le ripartizioni empiriche $F_n(x)$ e $G_m(x)$ dei due campioni per verificare $H_0:F_X=G_Y$:
+$$D_{n,m}=\sup_{-\infty<x<+\infty}|F_n(x)-G_m(x)|.$$
+
+::: {.ricorda}
+Per campioni indipendenti, la legge asintotica di $\sqrt{\frac{nm}{n+m}}\,D_{n,m}$ coincide con quella di $\sqrt n\,D_n$ nel caso di un campione (la numerosità "efficace" è $\frac{nm}{n+m}$; dato per buono).
+:::
+
+::: {.dimostrazione}
+Si rifiuta se $\sqrt{\frac{nm}{n+m}}\,D_{n,m}\ge d_\alpha$, cioè
+$$D_{n,m}\ge d_\alpha\sqrt{\frac{n+m}{nm}}=d_\alpha\sqrt{\frac1n+\frac1m}=\sqrt{-\frac12\Big(\frac1n+\frac1m\Big)\log\frac\alpha2}=d_{\alpha,n,m},$$
+dove si è portato $d_\alpha$ sotto radice con $d_\alpha^2=-\frac12\log\frac\alpha2$. Per $m\to\infty$, $\frac1m\to0$ e si ritrova il caso di un campione.
+:::
+
+## Riepilogo
+
+- I test **non parametrici** non richiedono una distribuzione nota; si basano su segni, ranghi, precedenze e usano la mediana.
+- **Segni**: $S_c\sim\text{Bin}(n,\frac12)$ sotto $H_0:M_D=0$; $Z=2(S_c-\frac n2-0.5)/\sqrt n$. Usa solo il segno, quindi meno potente.
+- **Wilcoxon $V$** (ranghi con segno): $E(V)=\frac{n(n+1)}4$, $\operatorname{Var}(V)=\frac{n(n+1)(2n+1)}{24}$. Con i ranghi usa anche l'intensità delle differenze; molto efficiente anche per dati normali.
+- **Due campioni**: $W$ con $\mu_W=\frac{n(n+m+1)}2$ e $\sigma_W^2=\frac{nm(n+m+1)}{12}$; $U=\min(U_1,U_2)$ con $U_1=W-\frac{n(n+1)}2$, $\mu_U=\frac{nm}2$. I due test coincidono.
+- **$\chi^2$ di indipendenza**: $n^*_{ij}=\frac{n_{i\cdot}n_{\cdot j}}n$, $g=(r-1)(c-1)$; indice di Cramér $\phi^2=\frac{\chi^2}{n[\min(r,c)-1]}$.
+- **Bontà di adattamento**: $\chi^2$ di Pearson ($g=k-1-m$, con $np_i\ge5$); Kolmogorov-Smirnov $D_n=\sup|F_n-F_0|$, rifiuto se $D_n\ge d_\alpha/\sqrt n$ con $d_\alpha=\sqrt{-\frac12\log\frac\alpha2}$; Smirnov per due campioni con $d_{\alpha,n,m}=d_\alpha\sqrt{\frac1n+\frac1m}$.

@@ -1,0 +1,872 @@
+# Lezione 1: Variabili casuali multiple
+
+<!-- File child: niente YAML qui. Il setup (librerie, tema, palette) è nel file principale. -->
+
+::: {.nota}
+**Fonte e convenzioni.** Slide *Variabili casuali multiple*. Le formule sono dimostrate; i teoremi che le slide non dimostrano (quelli sulla normale multivariata) sono dati per buoni. I riquadri **Ricorda** richiamano i prerequisiti. Le slide non contengono grafici: quelli qui sono illustrativi.
+:::
+
+## Variabili casuali multidimensionali
+
+::: {.definizione}
+**V.c. multidimensionale (o multivariata)**. Sia $P$ una prova che genera una collezione di eventi in uno spazio campione $\Omega$. Se a ogni evento $E\subset\Omega$ si associa una $m$-pla ordinata di numeri reali $(x_1,\dots,x_m)\in\mathbb{R}^m$, si definisce una v.c. multidimensionale
+$$\mathbf{X}=(X_1,X_2,\dots,X_m)$$
+a $m$ dimensioni. Perché la corrispondenza sia lecita, la relazione tra $\Omega$ e $\mathbb{R}^m$ deve essere una **funzione misurabile**. Quindi una v.c. multidimensionale è una $m$-pla ordinata di v.c. univariate definite **sullo stesso spazio di probabilità**.
+:::
+
+::: {.nota}
+"Misurabile" significa, in pratica, che ogni evento del tipo $\{X_1\le x_1,\dots,X_m\le x_m\}$ ha una probabilità ben definita. È ciò che permette di definire la funzione di ripartizione.
+:::
+
+::: {.definizione}
+**V.c. componenti e v.c. marginali**. Le v.c. $X_1,\dots,X_m$ si dicono *componenti*. Ogni sottoinsieme di $k<m$ componenti è una **v.c. marginale di dimensione $k$**. Ogni componente è quindi una marginale di dimensione $k=1$.
+:::
+
+Come nel caso univariato, le probabilità si assegnano in modo diverso a seconda del tipo di v.c.:
+
+- **discrete**: tramite una distribuzione di probabilità multivariata;
+- **continue**: tramite una funzione di densità multivariata.
+
+In entrambi i casi la **funzione di ripartizione multivariata** è l'elemento unificatore.
+
+## V.c. discrete multivariate
+
+### Funzione di probabilità congiunta
+
+::: {.definizione}
+**Funzione di probabilità multivariata (congiunta)**. Per una v.c. $(X_1,\dots,X_m)$ è la funzione che associa a ogni $m$-pla $(x_1,\dots,x_m)\in\mathbb{R}^m$ la probabilità
+$$P_m(x_1,\dots,x_m)=P_{X_1,\dots,X_m}(X_1=x_1,\dots,X_m=x_m).$$
+:::
+
+::: {.teorema}
+**Proprietà**.
+
+1. $P_m(x_1,\dots,x_m)\ge 0$ per ogni $(x_1,\dots,x_m)\in\mathbb{R}^m$;
+2. $\displaystyle\sum_{(x_1,\dots,x_m)\in\mathbb{R}^m}P_m(x_1,\dots,x_m)=1$.
+:::
+
+::: {.ricorda}
+Gli **assiomi di Kolmogorov**: (a) $P(A)\ge0$ per ogni evento $A$; (b) $P(\Omega)=1$; (c) se $A_1,A_2,\dots$ sono eventi a due a due incompatibili (in quantità al più numerabile), allora $P\big(\bigcup_k A_k\big)=\sum_k P(A_k)$.
+:::
+
+::: {.dimostrazione}
+**(1)** $P_m(x_1,\dots,x_m)$ è la probabilità di un evento, quindi è $\ge0$ per l'assioma (a).
+
+**(2)** Gli eventi $E_{(x_1,\dots,x_m)}=\{X_1=x_1,\dots,X_m=x_m\}$ al variare di $(x_1,\dots,x_m)$ formano una **partizione** di $\Omega$:
+
+- sono a due a due incompatibili, perché un esito $\omega$ viene mandato in una sola $m$-pla;
+- la loro unione è $\Omega$, perché ogni $\omega$ viene mandato in qualche $m$-pla.
+
+Le $m$-ple con probabilità positiva sono al più numerabili (la v.c. è discreta), quindi per l'assioma (c)
+$$\sum_{(x_1,\dots,x_m)}P_m(x_1,\dots,x_m)=P\Big(\bigcup E_{(x_1,\dots,x_m)}\Big)=P(\Omega)=1,$$
+dove l'ultima uguaglianza è l'assioma (b).
+:::
+
+### Supporto
+
+::: {.definizione}
+**Supporto**. È l'insieme dei valori dove la v.c. ha probabilità positiva:
+$$S=\{(x_1,\dots,x_m): P(x_1,\dots,x_m)>0\}.$$
+Per definizione di v.c. discreta, $S$ è finito o al più numerabile.
+:::
+
+Poiché $S\subset\mathbb{R}^m$, aggiungere a $S$ sottoinsiemi di probabilità nulla non modifica alcuna affermazione probabilistica sulla v.c.: per questo si usano indifferentemente $S$ o $\mathbb{R}^m$ come dominio. Ecco perché le somme sopra si scrivono su $\mathbb{R}^m$ anche se i termini non nulli sono pochi.
+
+### V.c. doppia discreta
+
+::: {.definizione}
+**V.c. doppia discreta**. Dato uno spazio campionario discreto $\Omega$, è la funzione $(X,Y)$, definita in $\mathbb{R}^2$, che associa a ogni evento elementare $\omega$ la coppia $(x,y)$ con $x=X(\omega)$ e $y=Y(\omega)$.
+
+**Funzione di probabilità bivariata (congiunta).** $f(x,y)=P(X=x,Y=y)$. Si dice *congiunta* perché la probabilità riguarda il verificarsi simultaneo di una coppia di valori. Proprietà: $f(x,y)\ge0$ e $\sum_i\sum_j f(x_i,y_j)=1$ (sono il caso $m=2$ delle proprietà precedenti).
+:::
+
+### Funzione di ripartizione
+
+::: {.definizione}
+**Funzione di ripartizione discreta multivariata**.
+$$F_m(x_1,\dots,x_m)=P(X_1\le x_1,\dots,X_m\le x_m)=\sum_{X_1\le x_1,\dots,X_m\le x_m}P_m(x_1,\dots,x_m).$$
+Nel caso bivariato: $F(x,y)=P(X\le x,Y\le y)=\sum_{x_i\le x}\sum_{y_j\le y}f(x_i,y_j)$.
+:::
+
+::: {.teorema}
+**Proprietà di $F_m$**.
+
+1. $F_m(-\infty,x_2,\dots,x_m)=F_m(x_1,-\infty,\dots,x_m)=\dots=F_m(x_1,\dots,x_{m-1},-\infty)=0$;
+2. $F_m(+\infty,\dots,+\infty)=1$;
+3. $\lim_{x_i\to\infty}F_m(x_1,\dots,x_m)=F_{m-1}(x_1,\dots,x_{i-1},x_{i+1},\dots,x_m)$: mandando all'infinito la $i$-esima variabile si ottiene la ripartizione marginale delle altre $m-1$;
+4. $F_m$ è continua da destra rispetto a tutte le variabili;
+5. $\Delta^sF_m(x_1,\dots,x_m)\ge0$ per $s=1,2,\dots$, dove $\Delta^s$ è la differenza successiva di ordine $s$.
+:::
+
+::: {.ricorda}
+La **continuità della probabilità**, che discende dall'assioma (c). Se $A_1\supseteq A_2\supseteq\cdots$ (successione decrescente di eventi) e $A=\bigcap_nA_n$, allora $P(A_n)\to P(A)$. Se invece $A_1\subseteq A_2\subseteq\cdots$ (crescente) e $A=\bigcup_nA_n$, allora $P(A_n)\to P(A)$.
+:::
+
+::: {.dimostrazione}
+Dimostro le proprietà sul caso bivariato $F(x,y)=P(X\le x,Y\le y)$. Il caso generale è identico, con più indici.
+
+**(1)** Se $x\to-\infty$ gli eventi $\{X\le x,Y\le y\}$ formano una successione decrescente la cui intersezione è vuota: nessun valore reale $X(\omega)$ è minore di ogni $x$. Per la continuità della probabilità, $F(x,y)\to P(\emptyset)=0$. Lo stesso vale per $y\to-\infty$.
+
+**(2)** Per $x,y\to+\infty$ gli eventi $\{X\le x,Y\le y\}$ crescono e la loro unione è $\Omega$ (ogni $\omega$ ha $X(\omega)$ e $Y(\omega)$ finiti). Quindi $F\to P(\Omega)=1$.
+
+**(3)** Per $y\to+\infty$ gli eventi $\{X\le x,Y\le y\}$ crescono verso $\{X\le x\}\cap\Omega=\{X\le x\}$. Quindi $F(x,y)\to P(X\le x)=F_X(x)$, che è la ripartizione marginale di $X$.
+
+**(4)** Sia $x_n\downarrow x_0$. Gli eventi $\{X\le x_n,Y\le y\}$ decrescono e la loro intersezione è $\{X\le x_0,Y\le y\}$. Quindi $F(x_n,y)\to F(x_0,y)$. Lo stesso vale per $y$.
+
+**(5)** Per $a<b$ e $c<d$ gli eventi $\{X\le b,Y\le d\}$ e $\{X\le a,Y\le d\}$ differiscono per $\{a<X\le b,Y\le d\}$. Dunque
+$$P(a<X\le b,\,Y\le d)=F(b,d)-F(a,d),$$
+e analogamente $P(a<X\le b,\,Y\le c)=F(b,c)-F(a,c)$. Poiché $\{a<X\le b,Y\le d\}$ è l'unione disgiunta di $\{a<X\le b,Y\le c\}$ e $\{a<X\le b,c<Y\le d\}$, sottraendo si ottiene
+$$P(a<X\le b,\,c<Y\le d)=F(b,d)-F(a,d)-F(b,c)+F(a,c)\ \ge 0.$$
+Il secondo membro è la differenza successiva (mista) di ordine 2 di $F$: è una probabilità, quindi non negativa. Per $m$ dimensioni, $\Delta^mF$ è la probabilità di un ipercubo e si ottiene con lo stesso ragionamento (con $2^m$ termini).
+:::
+
+### Distribuzioni marginali
+
+::: {.definizione}
+**V.c. marginali**. Sono quelle che si ottengono escludendo dalla considerazione una o più componenti.
+:::
+
+::: {.teorema}
+**Quante marginali si ricavano.** Da una v.c. discreta a $m$ dimensioni si ricavano $\binom{m}{1}=m$ marginali di dimensione 1, $\binom{m}{2}$ di dimensione 2, $\dots$, $\binom{m}{m-1}=m$ di dimensione $m-1$. In totale
+$$\sum_{k=1}^{m-1}\binom{m}{k}=2^m-2.$$
+:::
+
+::: {.ricorda}
+**Teorema del binomio** (con $a=b=1$): $(1+1)^m=\sum_{k=0}^{m}\binom{m}{k}$, cioè $\sum_{k=0}^{m}\binom{m}{k}=2^m$. Inoltre $\binom{m}{0}=\binom{m}{m}=1$.
+:::
+
+::: {.dimostrazione}
+Una marginale di dimensione $k$ corrisponde alla scelta di $k$ componenti su $m$, e ci sono $\binom{m}{k}$ modi di farlo. Le marginali "vere" hanno $1\le k\le m-1$ (con $k=m$ si ha la v.c. stessa, con $k=0$ nessuna variabile). Quindi
+$$\sum_{k=1}^{m-1}\binom{m}{k}=\sum_{k=0}^{m}\binom{m}{k}-\binom{m}{0}-\binom{m}{m}=2^m-1-1=2^m-2.$$
+Equivalentemente: i sottoinsiemi di $\{1,\dots,m\}$ sono $2^m$ e si escludono quello vuoto e quello totale.
+:::
+
+::: {.teorema}
+**Funzione di probabilità marginale**. La probabilità associata a $m_1<m$ componenti è
+$$P_{m_1}(x_1,\dots,x_{m_1})=\sum_{x_{m_1+1}}\cdots\sum_{x_m}P_m(x_1,\dots,x_m).$$
+Nel caso doppio: $g(x)=\sum_jf(x,y_j)$ è la marginale di $X$ e $h(y)=\sum_if(x_i,y)$ è la marginale di $Y$.
+:::
+
+::: {.dimostrazione}
+L'evento $\{X_1=x_1,\dots,X_{m_1}=x_{m_1}\}$ si decompone come
+$$\{X_1=x_1,\dots,X_{m_1}=x_{m_1}\}=\bigcup_{(x_{m_1+1},\dots,x_m)}\{X_1=x_1,\dots,X_m=x_m\},$$
+perché, qualunque valore assumano le restanti componenti, almeno una $m$-pla si realizza. Gli eventi a destra sono a due a due incompatibili (differiscono per almeno un valore) e sono al più numerabili. Per l'assioma (c) la probabilità dell'unione è la somma delle probabilità, che è la formula. Nel caso doppio, $\{X=x\}=\bigcup_j\{X=x,Y=y_j\}$ e quindi $g(x)=P(X=x)=\sum_jf(x,y_j)$. Lo stesso vale per $h$.
+:::
+
+### Distribuzioni condizionate
+
+::: {.definizione}
+**V.c. condizionate**. Esplicitano la distribuzione di una v.c. multivariata dopo aver fissato i valori di una o più componenti. Dato che le restanti $m_2=m-m_1$ componenti assumono un valore noto:
+$$P_{m_1}(x_1,\dots,x_{m_1}\mid x_{m_1+1},\dots,x_m)=\frac{P_m(x_1,\dots,x_m)}{P_{m_2}(x_{m_1+1},\dots,x_m)}.$$
+Caso doppio, con $x_0$ e $y_0$ valori fissati:
+$$P(Y=y\mid X=x_0)=\frac{P(X=x_0,Y=y)}{P(X=x_0)},\qquad P(X=x\mid Y=y_0)=\frac{P(X=x,Y=y_0)}{P(Y=y_0)}.$$
+:::
+
+::: {.attenzione}
+Nella slide la frase introduttiva dice "marginale": è un refuso, si tratta della distribuzione **condizionata**. Le formule hanno senso solo se il denominatore è positivo.
+:::
+
+::: {.ricorda}
+**Probabilità condizionata**: se $P(B)>0$, $P(A\mid B)=\dfrac{P(A\cap B)}{P(B)}$.
+:::
+
+::: {.dimostrazione}
+La formula è la probabilità condizionata con $A=\{X_1=x_1,\dots,X_{m_1}=x_{m_1}\}$ e $B=\{X_{m_1+1}=x_{m_1+1},\dots,X_m=x_m\}$. L'evento $A\cap B$ è proprio $\{X_1=x_1,\dots,X_m=x_m\}$, con probabilità $P_m(x_1,\dots,x_m)$, mentre $P(B)=P_{m_2}(x_{m_1+1},\dots,x_m)$ è la marginale vista sopra.
+
+Verifico che sia una vera distribuzione di probabilità, nel caso doppio con $g(x_0)>0$:
+
+- è $\ge0$ perché rapporto di quantità non negative;
+- si somma a 1:
+$$\sum_jP(Y=y_j\mid X=x_0)=\sum_j\frac{f(x_0,y_j)}{g(x_0)}=\frac{1}{g(x_0)}\sum_jf(x_0,y_j)=\frac{g(x_0)}{g(x_0)}=1,$$
+usando la marginale $g(x_0)=\sum_jf(x_0,y_j)$ appena dimostrata.
+:::
+
+### Indipendenza
+
+::: {.definizione}
+**Indipendenza probabilistica**. La v.c. discreta $(X_1,\dots,X_m)$ è a componenti indipendenti se e solo se, per ogni $(x_1,\dots,x_m)\in\mathbb{R}^m$,
+$$P_m(x_1,\dots,x_m)=P_{X_1}(x_1)P_{X_2}(x_2)\cdots P_{X_m}(x_m).$$
+La congiunta si fattorizza nel prodotto delle $m$ marginali. Equivalentemente,
+$$F_m(x_1,\dots,x_m)=F_{X_1}(x_1)F_{X_2}(x_2)\cdots F_{X_m}(x_m).$$
+:::
+
+::: {.dimostrazione}
+Dimostro l'equivalenza nel caso doppio, con $f(x,y)=g(x)h(y)$ e $F(x,y)=F_X(x)F_Y(y)$.
+
+**(Fattorizzazione di $f$ $\Rightarrow$ di $F$.)**
+$$F(x,y)=\sum_{x_i\le x}\sum_{y_j\le y}g(x_i)h(y_j)=\Big(\sum_{x_i\le x}g(x_i)\Big)\Big(\sum_{y_j\le y}h(y_j)\Big)=F_X(x)F_Y(y),$$
+perché $g(x_i)$ non dipende da $j$ e si può portare fuori dalla somma interna.
+
+**(Fattorizzazione di $F$ $\Rightarrow$ di $f$.)** Per la proprietà (5) dimostrata sopra,
+$$P(a<X\le b,\,c<Y\le d)=F(b,d)-F(a,d)-F(b,c)+F(a,c).$$
+Se $F=F_XF_Y$ il secondo membro diventa $[F_X(b)-F_X(a)]\,[F_Y(d)-F_Y(c)]$, cioè
+$$P(a<X\le b,\,c<Y\le d)=P(a<X\le b)\,P(c<Y\le d).$$
+Fisso $b=x_i$, $d=y_j$ e faccio tendere $a\uparrow x_i$ e $c\uparrow y_j$. Per la continuità della probabilità gli intervalli $(a,x_i]$ e $(c,y_j]$ si restringono ai punti $\{x_i\}$ e $\{y_j\}$, e si ottiene $f(x_i,y_j)=P(X=x_i)P(Y=y_j)=g(x_i)h(y_j)$. Il caso a $m$ variabili è identico.
+:::
+
+### Esempio: lancio di tre monete
+
+::: {.esempio}
+**Lancio di tre monete**. Si lanciano tre monete, con 8 eventi elementari equiprobabili ($P(\omega)=1/8$). $X$ conta il numero di Teste, $Y$ il numero di *cambi* nella sequenza.
+
+| Evento | $X$ | $Y$ | $P(\omega)$ |
+|:--|:-:|:-:|:-:|
+| $\omega_1=\text{TTT}$ | 3 | 0 | 1/8 |
+| $\omega_2=\text{TTC}$ | 2 | 1 | 1/8 |
+| $\omega_3=\text{TCT}$ | 2 | 2 | 1/8 |
+| $\omega_4=\text{CTT}$ | 2 | 1 | 1/8 |
+| $\omega_5=\text{CCT}$ | 1 | 1 | 1/8 |
+| $\omega_6=\text{CTC}$ | 1 | 2 | 1/8 |
+| $\omega_7=\text{TCC}$ | 1 | 1 | 1/8 |
+| $\omega_8=\text{CCC}$ | 0 | 0 | 1/8 |
+:::
+
+**Costruzione di $f(x,y)$.** Si sommano le probabilità degli eventi elementari che danno la stessa coppia $(x,y)$:
+
+- $P(X=0,Y=0)=P(\text{CCC})=1/8$;
+- $P(X=1,Y=1)=P(\text{CCT})+P(\text{TCC})=2/8$;
+- $P(X=1,Y=2)=P(\text{CTC})=1/8$;
+- $P(X=2,Y=1)=P(\text{TTC})+P(\text{CTT})=2/8$;
+- $P(X=2,Y=2)=P(\text{TCT})=1/8$;
+- $P(X=3,Y=0)=P(\text{TTT})=1/8$.
+
+Ad esempio $P(X=2,Y=1)$ è la probabilità di avere 2 teste e un cambio nella sequenza. Le altre coppie hanno probabilità nulla. Con R, la tabella congiunta (con le marginali) è:
+
+```{r monete-congiunta}
+# Tabella della congiunta f(x,y): righe = X (0..3), colonne = Y (0..2)
+fxy <- matrix(c(1,0,0,
+                0,2,1,
+                0,2,1,
+                1,0,0) / 8,
+              nrow = 4, byrow = TRUE,
+              dimnames = list(X = 0:3, Y = 0:2))
+
+frazioni <- function(v) as.character(MASS::fractions(v))
+
+cat("Somma della congiunta:", sum(fxy), "\n\n")
+tab <- rbind(cbind(fxy, "P(X)" = rowSums(fxy)),
+             "P(Y)" = c(colSums(fxy), 1))
+noquote(apply(tab, c(1, 2), frazioni))
+```
+
+```{r monete-grafico, fig.cap="Funzione di probabilità congiunta $f(x,y)$ del lancio di tre monete (grafico illustrativo). Il numero in ogni cella è la probabilità in ottavi.", fig.height=3.8, out.width="70%"}
+df_monete <- as.data.frame(as.table(fxy))
+
+ggplot(df_monete, aes(X, Y, fill = Freq)) +
+  geom_tile(colour = "white", linewidth = 1) +
+  geom_text(aes(label = paste0(Freq * 8, "/8")), size = 5) +
+  scale_fill_gradient(low = "#f4f7fb", high = col_secondaria, guide = "none") +
+  labs(title = "Lancio di tre monete: f(x, y)",
+       subtitle = "X = numero di Teste, Y = numero di cambi",
+       x = "X", y = "Y")
+```
+
+**Funzione di ripartizione in $(2,1)$**. Per definizione
+$$F(2,1)=P(X\le2,Y\le1)=\sum_{x_i\le2}\sum_{y_j\le1}f(x_i,y_j).$$
+Si sommano le probabilità dei punti $(0,0),(0,1),(1,0),(1,1),(2,0),(2,1)$:
+$$F(2,1)=\frac18+0+0+\frac28+0+\frac28=\frac58.$$
+
+```{r monete-F}
+sum(fxy[as.character(0:2), as.character(0:1)])   # F(2,1) = 5/8 = 0.625
+```
+
+**Distribuzioni marginali**. Si sommano le righe (per $X$) e le colonne (per $Y$), come nella formula $g(x)=\sum_jf(x,y_j)$, $h(y)=\sum_if(x_i,y)$:
+
+- $P(X=0)=\frac18,\ P(X=1)=\frac38,\ P(X=2)=\frac38,\ P(X=3)=\frac18$;
+- $P(Y=0)=\frac28,\ P(Y=1)=\frac48,\ P(Y=2)=\frac28$.
+
+**Distribuzioni condizionate**. Si divide la riga (o la colonna) per la marginale.
+
+- $Y\mid X=1$, con $P(X=1)=3/8$:
+  - $P(Y=0\mid X=1)=\dfrac{0}{3/8}=0$;
+  - $P(Y=1\mid X=1)=\dfrac{2/8}{3/8}=\dfrac23$;
+  - $P(Y=2\mid X=1)=\dfrac{1/8}{3/8}=\dfrac13$.
+- $X\mid Y=1$, con $P(Y=1)=4/8$:
+  - $P(X=0\mid Y=1)=0$;
+  - $P(X=1\mid Y=1)=\dfrac{2/8}{4/8}=\dfrac12$;
+  - $P(X=2\mid Y=1)=\dfrac{2/8}{4/8}=\dfrac12$;
+  - $P(X=3\mid Y=1)=0$.
+
+```{r monete-condizionate}
+# Y | X = 1 e X | Y = 1
+frazioni(fxy["1", ] / sum(fxy["1", ]))
+frazioni(fxy[, "1"] / sum(fxy[, "1"]))
+```
+
+::: {.nota}
+**$X$ e $Y$ sono indipendenti?** No. Se lo fossero, $f(0,0)$ dovrebbe valere $P(X=0)P(Y=0)=\frac18\cdot\frac28=\frac1{16}$, mentre vale $\frac18$. Anche le condizionate lo mostrano: $Y\mid X=1$ non coincide con la marginale di $Y$.
+:::
+
+```{r monete-indip}
+# La congiunta coincide con il prodotto delle marginali? (FALSE = non indipendenti)
+isTRUE(all.equal(fxy, outer(rowSums(fxy), colSums(fxy)), check.attributes = FALSE))
+```
+
+## V.c. continue multivariate
+
+### Funzione di ripartizione e di densità
+
+::: {.definizione}
+**Funzione di ripartizione**. Una v.c. continua multivariata $(X_1,\dots,X_m)$ è definita su $\mathbb{R}^m$ ed è nota se per ogni $m$-pla $(x_1,\dots,x_m)$ è nota la probabilità
+$$F_m(x_1,\dots,x_m)=P(X_1\le x_1,\dots,X_m\le x_m).$$
+Attraverso $F_m$ si ricava la probabilità di qualsiasi evento che riguarda la v.c. o un suo sottoinsieme.
+:::
+
+::: {.definizione}
+**Funzione di densità**. È la funzione $f_m$ tale che, per ogni $(x_1,\dots,x_m)\in\mathbb{R}^m$,
+$$F_m(x_1,\dots,x_m)=\int_{-\infty}^{x_m}\!\!\cdots\int_{-\infty}^{x_2}\int_{-\infty}^{x_1}f_m(w_1,w_2,\dots,w_m)\,dw_1\,dw_2\cdots dw_m,$$
+dove $w_1,\dots,w_m$ sono variabili mute di integrazione.
+:::
+
+::: {.teorema}
+**Densità da $F_m$ e condizioni di validità**. Per il teorema fondamentale del calcolo
+$$f_m(x_1,\dots,x_m)=\frac{\partial^m}{\partial x_1\cdots\partial x_m}F_m(x_1,\dots,x_m).$$
+Una v.c. continua multivariata è ben definita se e solo se
+
+1. $f_m(x_1,\dots,x_m)\ge0$ per ogni $(x_1,\dots,x_m)\in\mathbb{R}^m$;
+2. $\displaystyle\int_{-\infty}^{\infty}\!\!\cdots\int_{-\infty}^{\infty}f_m(x_1,\dots,x_m)\,dx_1\cdots dx_m=1$.
+:::
+
+::: {.ricorda}
+**Teorema fondamentale del calcolo**: se $G(x)=\int_{-\infty}^{x}g(w)\,dw$ e $g$ è continua in $x$, allora $G'(x)=g(x)$. Si applica a una variabile alla volta tenendo ferme le altre.
+:::
+
+::: {.dimostrazione}
+Caso bivariato, $F(x,y)=\int_{-\infty}^{x}\int_{-\infty}^{y}f(w_1,w_2)\,dw_2\,dw_1$.
+
+**Densità da $F$.** Derivando rispetto a $x$ (il teorema fondamentale agisce sull'integrale esterno) si ottiene
+$$\frac{\partial F}{\partial x}=\int_{-\infty}^{y}f(x,w_2)\,dw_2.$$
+Derivando poi rispetto a $y$ (stavolta agisce sull'integrale rimasto):
+$$\frac{\partial^2F}{\partial x\,\partial y}=f(x,y).$$
+Lo stesso ragionamento applicato $m$ volte dà la formula con $\partial^m$. Vale nei punti in cui $f$ è continua.
+
+**Condizione 1.** $F$ è non decrescente in ogni variabile, e $\Delta^mF\ge0$ (proprietà 5 della ripartizione). Quindi la derivata mista $f_m$ è $\ge0$.
+
+**Condizione 2.** Per la proprietà 2 della ripartizione, $F_m(+\infty,\dots,+\infty)=1$. Sostituendo $x_i=+\infty$ nella definizione di $F_m$ si ottiene l'integrale su tutto $\mathbb{R}^m$, che vale quindi 1.
+:::
+
+### Probabilità di eventi
+
+::: {.teorema}
+**Calcolo delle probabilità**. Se $A_1,\dots,A_m$ sono sottoinsiemi di $\mathbb{R}$,
+$$P(X_1\in A_1,\dots,X_m\in A_m)=\int_{A_m}\!\!\cdots\int_{A_2}\int_{A_1}f_m(x_1,\dots,x_m)\,dx_1\,dx_2\cdots dx_m.$$
+In forma infinitesimale
+$$P(x_1\le X_1\le x_1+dx_1,\dots,x_m\le X_m\le x_m+dx_m)=f_m(x_1,\dots,x_m)\,dx_1\cdots dx_m.$$
+Nel caso bivariato: $P[(X,Y)\in A]=\iint_Af(x,y)\,dx\,dy$ e $F(x,y)=\int_{-\infty}^{x}\int_{-\infty}^{y}f\,dy\,dx$.
+:::
+
+La relazione si ottiene dalla definizione: se $A_i=(-\infty,x_i]$ l'integrale è proprio $F_m$. Per intervalli $A_i=(a_i,b_i]$ si usa la differenza mista di $F_m$ (proprietà 5), che coincide con l'integrale su quel rettangolo. Per $dx_i$ piccoli l'integrale è approssimato da $f_m\cdot dx_1\cdots dx_m$ (densità per volume). È il motivo per cui $f_m$ **non è una probabilità**: può superare 1, ma moltiplicata per un volume dà una probabilità.
+
+### Distribuzioni marginali
+
+::: {.nota}
+Come nel caso discreto, da una v.c. continua a $m$ dimensioni si ricavano $2^m-2$ marginali: la dimostrazione dipende solo dal numero di sottoinsiemi di componenti.
+:::
+
+::: {.teorema}
+**Densità marginale**. Per $m_1<m$,
+$$f_{m_1}(x_1,\dots,x_{m_1})=\int_{-\infty}^{+\infty}\!\!\cdots\int_{-\infty}^{+\infty}f(x_1,\dots,x_m)\,dx_{m_1+1}\cdots dx_m.$$
+:::
+
+::: {.ricorda}
+**Teorema di Fubini-Tonelli**: per $f\ge0$ gli integrali multipli si possono calcolare uno alla volta, in qualsiasi ordine.
+:::
+
+::: {.dimostrazione}
+Caso doppio. Per la proprietà (3) della ripartizione, $F_X(x)=\lim_{y\to\infty}F(x,y)$, cioè
+$$F_X(x)=\int_{-\infty}^{x}\Big[\int_{-\infty}^{+\infty}f(w,v)\,dv\Big]dw.$$
+Derivando rispetto a $x$ con il teorema fondamentale del calcolo,
+$$f_X(x)=\int_{-\infty}^{+\infty}f(x,v)\,dv.$$
+Per $m_1<m$ componenti si procede allo stesso modo: $P(X_1\le x_1,\dots,X_{m_1}\le x_{m_1})=F_m(x_1,\dots,x_{m_1},+\infty,\dots,+\infty)$, e integrando sulle variabili in più (Fubini) si legge la densità marginale come integrando delle prime $m_1$ variabili. In pratica: **si integra la congiunta sulle variabili escluse, su tutto il loro supporto.**
+:::
+
+### Distribuzioni condizionate
+
+::: {.definizione}
+**Densità condizionata**. La densità di $(X_1,\dots,X_{m_1})$ condizionata a $X_{m_1+1}=x_{m_1+1},\dots,X_m=x_m$ è
+$$f_{m_1}(x_1,\dots,x_{m_1}\mid x_{m_1+1},\dots,x_m)=\frac{f_m(x_1,\dots,x_m)}{f_{m-m_1}(x_{m_1+1},\dots,x_m)},$$
+rapporto tra la densità congiunta e la marginale delle variabili condizionanti.
+:::
+
+::: {.nota}
+Nel caso continuo $P(Y=y)=0$, quindi non si può usare direttamente la formula della probabilità condizionata. La definizione si giustifica in forma infinitesimale (bivariato): 
+$$P(x\le X\le x+dx\mid y\le Y\le y+dy)=\frac{f(x,y)\,dx\,dy}{f_Y(y)\,dy}=\frac{f(x,y)}{f_Y(y)}\,dx.$$
+Il fattore che moltiplica $dx$ è la densità condizionata.
+:::
+
+::: {.dimostrazione}
+Verifico che $f(x\mid y)=f(x,y)/f_Y(y)$ sia una densità, con $f_Y(y)>0$. È $\ge0$ perché rapporto di quantità non negative. Inoltre
+$$\int_{-\infty}^{\infty}f(x\mid y)\,dx=\frac{1}{f_Y(y)}\int_{-\infty}^{\infty}f(x,y)\,dx=\frac{f_Y(y)}{f_Y(y)}=1,$$
+usando la formula della marginale. Dalla definizione segue anche $f(x,y)=f(x\mid y)\,f_Y(y)$, che useremo per la media condizionata.
+:::
+
+### Indipendenza
+
+::: {.definizione}
+**Indipendenza**. La v.c. continua $(X_1,\dots,X_m)$ è a componenti indipendenti se e solo se, per ogni $(x_1,\dots,x_m)$,
+$$P(X_1\le x_1,\dots,X_m\le x_m)=P(X_1\le x_1)\cdots P(X_m\le x_m).$$
+Ciò equivale a
+$$F_m(x_1,\dots,x_m)=F_{X_1}(x_1)\cdots F_{X_m}(x_m)\quad\Longleftrightarrow\quad f_m(x_1,\dots,x_m)=f_{X_1}(x_1)\cdots f_{X_m}(x_m).$$
+:::
+
+::: {.dimostrazione}
+Caso bivariato.
+
+**($f=f_Xf_Y\Rightarrow F=F_XF_Y$.)** Per definizione di $F$ e per Fubini,
+$$F(x,y)=\int_{-\infty}^{x}\int_{-\infty}^{y}f_X(w)f_Y(v)\,dv\,dw=\Big(\int_{-\infty}^{x}f_X(w)\,dw\Big)\Big(\int_{-\infty}^{y}f_Y(v)\,dv\Big)=F_X(x)F_Y(y).$$
+
+**($F=F_XF_Y\Rightarrow f=f_Xf_Y$.)** Derivando $F$ rispetto a $x$ e poi a $y$:
+$$f(x,y)=\frac{\partial^2}{\partial x\,\partial y}\big[F_X(x)F_Y(y)\big]=F_X'(x)\,F_Y'(y)=f_X(x)f_Y(y),$$
+perché $F_X(x)$ non dipende da $y$ e $F_Y(y)$ non dipende da $x$. Il caso a $m$ variabili è identico.
+:::
+
+### Esempi di v.c. bivariate continue
+
+::: {.nota}
+Le slide riportano **solo la traccia** degli esercizi. Lo svolgimento è mio e i risultati sono verificati con calcolo simbolico. Conviene controllare prima che ogni densità sia ben definita ($\ge0$ e integrale pari a 1).
+:::
+
+```{r domini, fig.cap="Supporti di alcuni esercizi (grafico illustrativo). A sinistra: il quadrato $[0,1]^2$ con la regione $A$ dell'esercizio 1, dove $f>0$ solo per $y\\le1$. Al centro e a destra: i supporti degli esercizi 4 e 5 (l'ultimo è troncato a 4).", fig.height=3.4, out.width="100%"}
+dom <- rbind(
+  data.frame(es = "Es. 4: x + y <= 1",             x = c(0, 1, 0), y = c(0, 0, 1)),
+  data.frame(es = "Es. 5: 0 <= x <= y (tronc. a 4)", x = c(0, 0, 4), y = c(0, 4, 4))
+)
+
+p_dom <- ggplot(dom, aes(x, y)) +
+  geom_polygon(fill = col_principale, alpha = 0.25, colour = col_principale) +
+  facet_wrap(~es, scales = "free") +
+  labs(x = "x", y = "y")
+
+p_A <- ggplot() +
+  annotate("rect", xmin = 0, xmax = 1, ymin = 0, ymax = 1,
+           fill = "grey90", colour = "grey40") +
+  annotate("rect", xmin = 0, xmax = 3/4, ymin = 1/3, ymax = 1,
+           fill = col_secondaria, alpha = 0.6) +
+  coord_fixed(xlim = c(0, 1.05), ylim = c(0, 1.05)) +
+  labs(title = "Es. 1: regione A", x = "x", y = "y")
+
+# I due grafici vengono mostrati uno dopo l'altro
+print(p_A)
+print(p_dom)
+```
+
+::: {.esempio}
+**Esercizio 1**. Data $f(x,y)=6x^2y$ per $0\le x\le1,\ 0\le y\le1$ (0 altrove), calcolare $P[(X,Y)\in A]$ con $A=\{(x,y)\mid 0\le x\le\frac34,\ \frac13\le y\le2\}$.
+:::
+
+Prima si controlla che $f$ sia una densità: $f\ge0$ e $\int_0^1\!\!\int_0^1 6x^2y\,dy\,dx=6\cdot\frac13\cdot\frac12=1$. Poiché $f=0$ per $y>1$, la regione utile è $0\le x\le\frac34$, $\frac13\le y\le1$:
+$$P[(X,Y)\in A]=\int_0^{3/4}\!\!\int_{1/3}^{1}6x^2y\,dy\,dx.$$
+Integrale interno: $6x^2\Big[\frac{y^2}{2}\Big]_{1/3}^{1}=6x^2\cdot\frac12\Big(1-\frac19\Big)=\frac{8}{3}x^2$. Integrale esterno:
+$$\int_0^{3/4}\frac83x^2\,dx=\frac83\cdot\frac13\Big(\frac34\Big)^3=\frac{8}{9}\cdot\frac{27}{64}=\frac38.$$
+Quindi $P[(X,Y)\in A]=\dfrac38=0.375$.
+
+::: {.esempio}
+**Esercizio 2**. Data $f(x,y)=2ye^{-x}$ per $x\ge0,\ 0\le y\le1$ (0 altrove), calcolare $f_X(x)$ e $f_Y(y)$.
+:::
+
+Si integra la congiunta sulla variabile esclusa:
+$$f_X(x)=\int_0^12ye^{-x}\,dy=e^{-x}\big[y^2\big]_0^1=e^{-x},\quad x\ge0;\qquad f_Y(y)=\int_0^{\infty}2ye^{-x}\,dx=2y\big[-e^{-x}\big]_0^{\infty}=2y,\quad 0\le y\le1.$$
+Si nota che $f(x,y)=f_X(x)f_Y(y)$: le due componenti sono indipendenti.
+
+::: {.esempio}
+**Esercizio 3**. Data $f(x,y)=\frac16(x+4y)$ per $0\le x\le2,\ 0\le y\le1$ (0 altrove), calcolare $f_X(x)$ e $f_Y(y)$.
+:::
+
+$$f_X(x)=\int_0^1\frac{x+4y}{6}\,dy=\frac{x+2}{6},\quad 0\le x\le2;\qquad f_Y(y)=\int_0^2\frac{x+4y}{6}\,dx=\frac{2+8y}{6}=\frac{1+4y}{3},\quad 0\le y\le1.$$
+Controllo: $\int_0^2\frac{x+2}{6}dx=\frac{2+4}{6}=1$ e $\int_0^1\frac{1+4y}{3}dy=\frac{1+2}{3}=1$.
+
+::: {.esempio}
+**Esercizio 4**. Data $f(x,y)=2$ per $0\le x,\ 0\le y,\ x+y\le1$ (0 altrove), calcolare $f_X(x)$ e $f_Y(y)$.
+:::
+
+Il supporto è il triangolo di vertici $(0,0),(1,0),(0,1)$ (si veda il grafico). Fissato $x\in[0,1]$, $y$ va da $0$ a $1-x$:
+$$f_X(x)=\int_0^{1-x}2\,dy=2(1-x),\quad 0\le x\le1;\qquad f_Y(y)=\int_0^{1-y}2\,dx=2(1-y),\quad 0\le y\le1.$$
+
+::: {.attenzione}
+Qui $f(x,y)=2$ **non** coincide con $f_X(x)f_Y(y)=4(1-x)(1-y)$. Inoltre il supporto non è un rettangolo: quando il dominio dipende dall'altra variabile, le componenti non possono essere indipendenti.
+:::
+
+::: {.esempio}
+**Esercizio 5**. Data $f(x,y)=2e^{-(x+y)}$ per $0\le x\le y,\ 0\le y$ (0 altrove), calcolare $f_X(x)$ e $f_Y(y)$.
+:::
+
+Fissato $x\ge0$, $y$ va da $x$ a $+\infty$; fissato $y\ge0$, $x$ va da $0$ a $y$:
+$$f_X(x)=\int_x^{\infty}2e^{-x}e^{-y}\,dy=2e^{-x}\big[-e^{-y}\big]_x^{\infty}=2e^{-2x},\quad x\ge0;$$
+$$f_Y(y)=\int_0^{y}2e^{-y}e^{-x}\,dx=2e^{-y}\big(1-e^{-y}\big),\quad y\ge0.$$
+Controllo: $\int_0^\infty2e^{-2x}dx=1$ e $\int_0^\infty2e^{-y}(1-e^{-y})\,dy=2\big(1-\tfrac12\big)=1$.
+
+::: {.esempio}
+**Esercizio 6**. Con $f(x,y)=\frac16(x+4y)$ per $0\le x\le2,\ 0\le y\le1$, calcolare $P(X\le1\mid Y=\frac12)$.
+:::
+
+Dall'esercizio 3, $f_Y(y)=\frac{1+4y}{3}$. La densità condizionata è
+$$f(x\mid y)=\frac{f(x,y)}{f_Y(y)}=\frac{(x+4y)/6}{(1+4y)/3}=\frac{x+4y}{2(1+4y)}.$$
+Per $y=\frac12$ si ha $f(x\mid y=\tfrac12)=\dfrac{x+2}{6}$, per $0\le x\le2$ (e $\int_0^2\frac{x+2}{6}dx=1$). Quindi
+$$P\Big(X\le1\,\Big|\,Y=\tfrac12\Big)=\int_0^1\frac{x+2}{6}\,dx=\frac{1/2+2}{6}=\frac{5}{12}.$$
+
+::: {.esempio}
+**Esercizio 7**. Data $f(x,y)=\frac35x^2+\frac3{10}y$ per $0\le x\le1,\ 0\le y\le2$ (0 altrove), "verificare che $X$ e $Y$ sono indipendenti".
+:::
+
+Si calcolano le marginali:
+$$f_X(x)=\int_0^2\Big(\frac35x^2+\frac3{10}y\Big)dy=\frac65x^2+\frac35,\qquad f_Y(y)=\int_0^1\Big(\frac35x^2+\frac3{10}y\Big)dx=\frac15+\frac3{10}y.$$
+$f$ è una densità valida (l'integrale vale $\frac25+\frac35=1$). Ma
+$$f_X(x)f_Y(y)=\Big(\frac65x^2+\frac35\Big)\Big(\frac15+\frac3{10}y\Big)\neq\frac35x^2+\frac3{10}y.$$
+
+::: {.attenzione}
+**Possibile refuso nella traccia.** Con la funzione scritta nella slide, $X$ e $Y$ **non** sono indipendenti. Controprova: in $(0,0)$ si ha $f(0,0)=0$, ma $f_X(0)f_Y(0)=\frac35\cdot\frac15=\frac3{25}\neq0$. Una densità indipendente su questo rettangolo ha forma prodotto, ad esempio $f(x,y)=\frac32x^2y$ (un esempio mio, non della slide). Conviene verificare con il docente quale sia la funzione corretta.
+:::
+
+::: {.nota}
+Il metodo per verificare l'indipendenza resta quello della definizione: calcolare le marginali e controllare se $f(x,y)=f_X(x)f_Y(y)$ per **ogni** $(x,y)$. Basta un solo punto in cui l'uguaglianza fallisce per concludere che non c'è indipendenza.
+:::
+
+## Momenti di una v.c. multivariata
+
+Anche per le v.c. multivariate si sintetizza la distribuzione con indicatori caratteristici.
+
+::: {.definizione}
+**Valore atteso di una funzione**. Se $g(X_1,\dots,X_m)$ è una funzione misurabile di una v.c. multivariata,
+$$E[g(X_1,\dots,X_m)]=\sum_{(x_1,\dots,x_m)\in\mathbb{R}^m}g(x_1,\dots,x_m)\,P_m(x_1,\dots,x_m)\quad\text{(discreta)},$$
+$$E[g(X_1,\dots,X_m)]=\int_{-\infty}^{\infty}\!\!\cdots\int_{-\infty}^{\infty}g(x_1,\dots,x_m)\,f_m(x_1,\dots,x_m)\,dx_1\cdots dx_m\quad\text{(continua)},$$
+se e solo se la somma o l'integrale esistono finiti.
+:::
+
+::: {.definizione}
+**Momenti misti di ordine $r_1+\dots+r_m$**. Si ottengono con $g=X_1^{r_1}\cdots X_m^{r_m}$:
+$$E[X_1^{r_1}\cdots X_m^{r_m}]=\sum_{(x_1,\dots,x_m)}x_1^{r_1}\cdots x_m^{r_m}P_m(x_1,\dots,x_m),$$
+$$E[X_1^{r_1}\cdots X_m^{r_m}]=\int_{-\infty}^{+\infty}\!\!\cdots\int_{-\infty}^{+\infty}x_1^{r_1}\cdots x_m^{r_m}f_m(x_1,\dots,x_m)\,dx_1\cdots dx_m.$$
+:::
+
+In pratica i momenti misti si calcolano solo per alcuni ordini particolari. Per esempio quello di ordine $0+2+0+\dots+0$ coincide con il momento secondo di $X_2$: infatti con $r_2=2$ e gli altri esponenti nulli, $g=X_2^2$ e la somma sulle altre variabili restituisce la marginale di $X_2$ (formula della marginale).
+
+::: {.teorema}
+**Fattorizzazione dei momenti per v.c. indipendenti**. Se $X_1,\dots,X_m$ sono indipendenti,
+$$E[X_1^{r_1}\cdots X_m^{r_m}]=E[X_1^{r_1}]\cdots E[X_m^{r_m}].$$
+:::
+
+::: {.dimostrazione}
+**Caso discreto.** Per l'indipendenza $P_m=\prod_kP_{X_k}$, quindi
+$$E[X_1^{r_1}\cdots X_m^{r_m}]=\sum_{x_1}\cdots\sum_{x_m}\prod_{k=1}^mx_k^{r_k}P_{X_k}(x_k)=\prod_{k=1}^m\Big(\sum_{x_k}x_k^{r_k}P_{X_k}(x_k)\Big)=\prod_{k=1}^mE[X_k^{r_k}].$$
+Il passaggio centrale è la proprietà distributiva: una somma multipla di prodotti in cui ogni fattore dipende da un solo indice è il prodotto delle somme.
+
+**Caso continuo.** Con $f_m=\prod_kf_{X_k}$ e il teorema di Fubini,
+$$E[X_1^{r_1}\cdots X_m^{r_m}]=\int\!\!\cdots\!\!\int\prod_{k=1}^mx_k^{r_k}f_{X_k}(x_k)\,dx_1\cdots dx_m=\prod_{k=1}^m\int_{-\infty}^{\infty}x_k^{r_k}f_{X_k}(x_k)\,dx_k=\prod_{k=1}^mE[X_k^{r_k}].$$
+:::
+
+::: {.definizione}
+**Vettore dei valori attesi**. È il vettore $m$-dimensionale dei valori attesi delle componenti:
+$$\boldsymbol\mu=(\mu_1,\dots,\mu_m)'=(E(X_1),\dots,E(X_m))',$$
+dove $E(X)=\sum_ix_iP_X(x_i)$ nel caso discreto e $E(X)=\int_{-\infty}^{\infty}xf_X(x)\,dx$ nel continuo. La definizione ha senso se ciascun valore atteso esiste finito.
+:::
+
+::: {.definizione}
+**Matrice di varianze e covarianze e matrice di correlazione**. Si calcolano covarianza e correlazione a due a due tra tutte le coppie di componenti:
+$$\boldsymbol\Sigma=\big(\operatorname{Cov}(X_i,X_j)\big)_{i,j=1,\dots,m}=\begin{bmatrix}\sigma_1^2&\sigma_{12}&\cdots&\sigma_{1m}\\ \sigma_{21}&\sigma_2^2&\cdots&\sigma_{2m}\\ \vdots&\vdots&\ddots&\vdots\\ \sigma_{m1}&\sigma_{m2}&\cdots&\sigma_m^2\end{bmatrix},\qquad \mathbf P=\big(\operatorname{Corr}(X_i,X_j)\big)=\begin{bmatrix}1&\rho_{12}&\cdots&\rho_{1m}\\ \rho_{21}&1&\cdots&\rho_{2m}\\ \vdots&\vdots&\ddots&\vdots\\ \rho_{m1}&\rho_{m2}&\cdots&1\end{bmatrix},$$
+con $\sigma_i^2$ la varianza di $X_i$, $\sigma_{ij}$ la covarianza tra $X_i$ e $X_j$ e $\rho_{ij}=\dfrac{\sigma_{ij}}{\sigma_i\sigma_j}$.
+:::
+
+::: {.teorema}
+**Proprietà**. $\boldsymbol\Sigma$ è simmetrica ($\sigma_{ij}=\sigma_{ji}$) e semidefinita positiva ($\mathbf{x}'\boldsymbol\Sigma\mathbf{x}\ge0$ per ogni $\mathbf{x}\in\mathbb{R}^m$). $\mathbf P$ ha sulla diagonale $\operatorname{Corr}(X_i,X_i)=1$, è simmetrica ($\rho_{ij}=\rho_{ji}$) ed è semidefinita positiva.
+:::
+
+::: {.ricorda}
+**Linearità del valore atteso**: $E\big[\sum_ia_iX_i+b\big]=\sum_ia_iE(X_i)+b$. Segue dalla linearità di somme e integrali. Ricorda anche la **varianza** come valore atteso: $\operatorname{Var}(Z)=E[(Z-E Z)^2]\ge0$, perché è il valore atteso di una quantità non negativa. Per le matrici: $(AB)'=B'A'$.
+:::
+
+::: {.dimostrazione}
+**Simmetria.** $\sigma_{ij}=E[(X_i-\mu_i)(X_j-\mu_j)]$ e il prodotto è commutativo, quindi $\sigma_{ij}=\sigma_{ji}$. Lo stesso per $\rho_{ij}$.
+
+**Diagonale.** $\sigma_{ii}=E[(X_i-\mu_i)^2]=\sigma_i^2$. Per $\mathbf{P}$: $\rho_{ii}=\dfrac{\sigma_{ii}}{\sigma_i\sigma_i}=\dfrac{\sigma_i^2}{\sigma_i^2}=1$ (se $\sigma_i>0$).
+
+**$\boldsymbol\Sigma$ semidefinita positiva.** Per un vettore $\mathbf a=(a_1,\dots,a_m)'$ sia $Z=\mathbf a'\mathbf X=\sum_ia_iX_i$. Per linearità $E(Z)=\sum_ia_i\mu_i$, quindi $Z-E(Z)=\sum_ia_i(X_i-\mu_i)$. Elevando al quadrato e prendendo il valore atteso,
+$$\operatorname{Var}(Z)=E\Big[\sum_i\sum_ja_ia_j(X_i-\mu_i)(X_j-\mu_j)\Big]=\sum_i\sum_ja_ia_j\sigma_{ij}=\mathbf a'\boldsymbol\Sigma\mathbf a.$$
+Poiché una varianza è $\ge0$, vale $\mathbf a'\boldsymbol\Sigma\mathbf a\ge0$ per ogni $\mathbf a$.
+
+**$\mathbf P$ semidefinita positiva.** Sia $D=\operatorname{diag}(\sigma_1,\dots,\sigma_m)$. Dato che $\rho_{ij}=\sigma_{ij}/(\sigma_i\sigma_j)$, si ha $\mathbf P=D^{-1}\boldsymbol\Sigma D^{-1}$. Allora, ponendo $\mathbf b=D^{-1}\mathbf a$ (e ricordando che $D^{-1}$ è diagonale, quindi simmetrica),
+$$\mathbf a'\mathbf P\mathbf a=\mathbf a'D^{-1}\boldsymbol\Sigma D^{-1}\mathbf a=\mathbf b'\boldsymbol\Sigma\mathbf b\ge0.$$
+:::
+
+::: {.teorema}
+**Covarianza di una trasformazione lineare** (formula utile per la normale). Se $A$ è una matrice di costanti e $\mathbf Z=A\mathbf X$, allora $E(\mathbf Z)=A\boldsymbol\mu$ e $\operatorname{Cov}(\mathbf Z)=A\boldsymbol\Sigma A'$.
+:::
+
+::: {.dimostrazione}
+Per linearità $E(A\mathbf X)=A\,E(\mathbf X)=A\boldsymbol\mu$. Inoltre $\boldsymbol\Sigma=E[(\mathbf X-\boldsymbol\mu)(\mathbf X-\boldsymbol\mu)']$ (la componente $(i,j)$ è proprio $E[(X_i-\mu_i)(X_j-\mu_j)]$). Quindi
+$$\operatorname{Cov}(\mathbf Z)=E\big[(A\mathbf X-A\boldsymbol\mu)(A\mathbf X-A\boldsymbol\mu)'\big]=E\big[A(\mathbf X-\boldsymbol\mu)(\mathbf X-\boldsymbol\mu)'A'\big]=A\,\boldsymbol\Sigma\,A',$$
+perché $A$ e $A'$ sono costanti e escono dal valore atteso.
+:::
+
+## Momenti di una v.c. doppia
+
+Per una v.c. doppia $(X,Y)$ discreta (continua) con densità congiunta $f_{X,Y}$:
+
+- valore atteso e varianza definiti per una v.c. unidimensionale non si applicano direttamente al caso bidimensionale;
+- si considerano valore atteso e varianza di ciascuna componente;
+- si definiscono il momento misto $E(XY)$, la covarianza $\operatorname{Cov}(X,Y)$, il coefficiente di correlazione lineare $r(X,Y)$, la media e la varianza condizionata.
+
+::: {.definizione}
+**Media e varianza di una componente**. Per calcolare media e varianza di $X$ dalla congiunta:
+
+1. si calcola la marginale $f_X(x)=\int_{-\infty}^{\infty}f_{X,Y}(x,y)\,dy$;
+2. si calcola $E(X)=\int_{-\infty}^{\infty}xf_X(x)\,dx$;
+3. si calcola $V(X)=\int_{-\infty}^{\infty}(x-\mu_X)^2f_X(x)\,dx$, con $\mu_X=E(X)$.
+:::
+
+Questo procedimento è coerente con $E[g(X,Y)]$ calcolato sulla congiunta. Nel caso discreto con $g(X,Y)=X$:
+$$E(X)=\sum_i\sum_jx_if(x_i,y_j)=\sum_ix_i\Big(\sum_jf(x_i,y_j)\Big)=\sum_ix_ig(x_i),$$
+dove la somma tra parentesi è la marginale $g(x_i)$. Nel continuo è identico con Fubini.
+
+::: {.definizione}
+**Valore atteso di $g(X,Y)$**.
+$$E[g(X,Y)]=\sum_i\sum_jg(x_i,y_j)\,f_{X,Y}(x_i,y_j)\ \ \text{(discreta)},\qquad E[g(X,Y)]=\int_{-\infty}^{\infty}\!\!\int_{-\infty}^{\infty}g(x,y)\,f_{X,Y}(x,y)\,dx\,dy\ \ \text{(continua)}.$$
+Con $g(X,Y)=XY$ si ottiene il **momento misto**: $E[XY]=\sum_i\sum_jx_iy_jP(X=x_i,Y=y_j)$ nel discreto, $E[XY]=\iint xy\,f_{X,Y}(x,y)\,dx\,dy$ nel continuo.
+
+Con $g(X,Y)=(X-\mu_X)(Y-\mu_Y)$ si ottiene la **covarianza**, $\operatorname{cov}(X,Y)=\sigma_{XY}$, e il **coefficiente di correlazione** è $\rho=\sigma_{XY}/(\sigma_X\sigma_Y)$.
+:::
+
+### Proprietà della covarianza
+
+::: {.teorema}
+$$\operatorname{cov}(X,Y)=E[XY]-\mu_X\mu_Y.$$
+:::
+
+::: {.dimostrazione}
+**Caso continuo**. Si sviluppa il prodotto $(x-\mu_X)(y-\mu_Y)=xy-\mu_Yx-\mu_Xy+\mu_X\mu_Y$ dentro l'integrale doppio:
+$$\operatorname{cov}(X,Y)=\iint xy\,f_{X,Y}\,dx\,dy-\mu_Y\iint x\,f_{X,Y}\,dx\,dy-\mu_X\iint y\,f_{X,Y}\,dx\,dy+\mu_X\mu_Y\iint f_{X,Y}\,dx\,dy.$$
+Si valuta ciascun termine:
+
+- il primo è per definizione $E[XY]$;
+- nel secondo, $\iint xf_{X,Y}\,dy\,dx=\int x\Big(\int f_{X,Y}\,dy\Big)dx=\int xf_X(x)\,dx=\mu_X$, perché l'integrale interno è la marginale $f_X$;
+- nel terzo, analogamente, $\iint yf_{X,Y}\,dx\,dy=\int y\,f_Y(y)\,dy=\mu_Y$;
+- nel quarto, $\iint f_{X,Y}\,dx\,dy=1$ (condizione 2 di validità della densità).
+
+Quindi
+$$\operatorname{cov}(X,Y)=E[XY]-\mu_Y\mu_X-\mu_X\mu_Y+\mu_X\mu_Y=E[XY]-\mu_X\mu_Y.$$
+
+**Versione generale** (vale anche nel discreto). Per linearità del valore atteso, con $\mu_X,\mu_Y$ costanti,
+$$E[(X-\mu_X)(Y-\mu_Y)]=E[XY]-\mu_YE[X]-\mu_XE[Y]+\mu_X\mu_Y=E[XY]-\mu_X\mu_Y.$$
+:::
+
+::: {.attenzione}
+Nella slide il secondo termine è scritto $\mu_Y\int x\,dx\int f\,dy$, ma intende $\mu_Y\int x\big(\int f\,dy\big)dx$ (l'integrale della marginale per $x$). Nella covarianza compare inoltre $(y_i-\mu_Y)$ al posto di $(y_j-\mu_Y)$: refuso d'indice.
+:::
+
+::: {.nota}
+**Indipendenza e covarianza.** Se $X$ e $Y$ sono indipendenti, per la fattorizzazione dei momenti $E[XY]=E[X]E[Y]$, quindi $\operatorname{cov}(X,Y)=0$ e $\rho=0$. Il viceversa **non** vale: nell'esempio delle tre monete $E(X)=\frac32$, $E(Y)=1$ e $E(XY)=\frac{12}{8}=\frac32$, quindi $\operatorname{cov}(X,Y)=0$, eppure $X$ e $Y$ non sono indipendenti (si veda sopra).
+:::
+
+```{r monete-cov}
+xv <- 0:3; yv <- 0:2
+EX  <- sum(xv * rowSums(fxy)); EY <- sum(yv * colSums(fxy))
+EXY <- sum(outer(xv, yv) * fxy)
+c(EX = EX, EY = EY, EXY = EXY, cov = EXY - EX * EY)
+```
+
+### Media condizionata
+
+::: {.definizione}
+**Media condizionata**.
+
+- Discreta: $E(X\mid Y=y_j)=\sum_ix_if(x_i\mid y_j)=\sum_ix_iP(X=x_i\mid Y=y_j)$, e $E(g(X)\mid Y=y_j)=\sum_ig(x_i)P(X=x_i\mid Y=y_j)$.
+- Continua: $E(X\mid Y=y)=\int_{-\infty}^{\infty}xf_{X,Y}(x\mid y)\,dx$, e $E(g(X)\mid Y=y)=\int g(x)f(x\mid y)\,dx$.
+
+È il valore atteso calcolato con la distribuzione **condizionata** al posto di quella marginale.
+:::
+
+::: {.teorema}
+**Proprietà della media condizionata**.
+$$E(X)=E_Y\big[E(X\mid Y)\big].$$
+:::
+
+::: {.ricorda}
+Dalla definizione di densità condizionata, $f(x\mid y)=f(x,y)/f(y)$, si ha $f(x,y)=f(x\mid y)\,f(y)$. Inoltre $E(X\mid Y=y)$ dipende solo da $y$: è una funzione $g(y)$, quindi $E(X\mid Y)=g(Y)$ è una variabile casuale, e $E_Y[g(Y)]=\int g(y)f(y)\,dy$.
+:::
+
+::: {.dimostrazione}
+**Caso continuo**.
+$$E(X)=\iint xf(x,y)\,dx\,dy=\iint xf(x\mid y)f(y)\,dx\,dy=\int\Big[\int xf(x\mid y)\,dx\Big]f(y)\,dy=\int E(X\mid Y=y)\,f(y)\,dy=E_Y\big[E(X\mid Y)\big].$$
+L'ultimo passaggio usa il fatto che $E(X\mid Y=y)=g(y)$ è funzione della sola $y$: integrarla contro la marginale $f(y)$ è per definizione il valore atteso rispetto a $Y$.
+
+**Caso discreto.** Con $f(x_i,y_j)=f(x_i\mid y_j)h(y_j)$,
+$$\sum_jE(X\mid Y=y_j)h(y_j)=\sum_j\sum_ix_if(x_i\mid y_j)h(y_j)=\sum_j\sum_ix_if(x_i,y_j)=E(X).$$
+:::
+
+### Varianza condizionata
+
+::: {.definizione}
+**Varianza condizionata**.
+$$V(X\mid Y=y)=E\big\{[X-E(X\mid Y=y)]^2\mid Y=y\big\}.$$
+Discreta: $V(X\mid Y=y)=\sum_i(x_i-\mu_{X\mid Y=y})^2f_{X\mid Y}(x_i\mid y)$. Continua: $V(X\mid Y=y)=\int(x-\mu_{X\mid Y=y})^2f_{X\mid Y}(x\mid y)\,dx$.
+:::
+
+::: {.teorema}
+$$V(X\mid Y=y)=E[X^2\mid Y=y]-\big[E(X\mid Y=y)\big]^2.$$
+:::
+
+::: {.dimostrazione}
+$E(\cdot\mid Y=y)$ è un valore atteso calcolato con la distribuzione condizionata, che è una distribuzione di probabilità a tutti gli effetti (somma 1, dimostrato sopra). Vale quindi la linearità. Posto $m=E(X\mid Y=y)$, che è una costante una volta fissato $y$:
+$$V(X\mid Y=y)=E[X^2-2mX+m^2\mid Y=y]=E[X^2\mid Y=y]-2m\,E[X\mid Y=y]+m^2=E[X^2\mid Y=y]-2m^2+m^2,$$
+che dà $E[X^2\mid Y=y]-m^2$.
+:::
+
+### Esempi
+
+::: {.esempio}
+**Momento misto, covarianza, correlazione per una v.a. doppia discreta**. Data la congiunta
+
+| $X\backslash Y$ | 2 | 2.75 | 3.25 | 4 | $P(X)$ |
+|:-:|:-:|:-:|:-:|:-:|:-:|
+| 0 | 0.12 | 0.15 | 0.15 | 0.19 | 0.61 |
+| 1 | 0.16 | 0.09 | 0.08 | 0.06 | 0.39 |
+| $P(Y)$ | 0.28 | 0.24 | 0.23 | 0.25 | 1 |
+
+calcolare $E(Y)$, $E(Y\mid X=0)$, $E(Y\mid X=1)$, $V(Y\mid X=0)$, $V(Y\mid X=1)$ (e le quantità del titolo: momento misto, covarianza, correlazione).
+:::
+
+Svolgimento. Si usa la marginale di $Y$ per $E(Y)$ e le righe divise per $P(X=x)$ per le condizionate:
+
+- $E(Y)=2(0.28)+2.75(0.24)+3.25(0.23)+4(0.25)=2.9675$;
+- $E(Y\mid X=0)=\dfrac{2(0.12)+2.75(0.15)+3.25(0.15)+4(0.19)}{0.61}=\dfrac{1.9}{0.61}\approx3.1148$;
+- $E(Y\mid X=1)=\dfrac{2(0.16)+2.75(0.09)+3.25(0.08)+4(0.06)}{0.39}=\dfrac{1.0675}{0.39}\approx2.7372$;
+- $V(Y\mid X=0)=E[Y^2\mid X=0]-[E(Y\mid X=0)]^2\approx10.2275-9.7016\approx0.5258$;
+- $V(Y\mid X=1)=E[Y^2\mid X=1]-[E(Y\mid X=1)]^2\approx8.0144-7.4922\approx0.5222$.
+
+Per il momento misto, solo le celle con $X=1$ contribuiscono: $E[XY]=1\cdot(2\cdot0.16+2.75\cdot0.09+3.25\cdot0.08+4\cdot0.06)=1.0675$. Con $E(X)=0.39$ e $E(Y)=2.9675$:
+$$\operatorname{cov}(X,Y)=1.0675-0.39\cdot2.9675=-0.089825.$$
+Con $V(X)=0.39\cdot0.61=0.2379$ e $V(Y)=E(Y^2)-E(Y)^2=9.364375-8.806056\approx0.5583$,
+$$\rho=\frac{-0.089825}{\sqrt{0.2379\cdot0.5583}}\approx-0.2465.$$
+
+```{r discreto-momenti}
+P <- matrix(c(.12, .15, .15, .19,
+              .16, .09, .08, .06), nrow = 2, byrow = TRUE,
+            dimnames = list(X = c(0, 1), Y = c(2, 2.75, 3.25, 4)))
+x <- c(0, 1); y <- c(2, 2.75, 3.25, 4)
+px <- rowSums(P); py <- colSums(P)
+
+EY <- sum(y * py)
+cond <- function(i) {                 # media e varianza di Y | X = x_i
+  p <- P[i, ] / px[i]
+  m <- sum(y * p)
+  c(media = m, varianza = sum(y^2 * p) - m^2)
+}
+EXY <- sum(outer(x, y) * P)
+EX  <- sum(x * px)
+VX  <- sum(x^2 * px) - EX^2
+VY  <- sum(y^2 * py) - EY^2
+
+list(EY = EY, `Y|X=0` = cond(1), `Y|X=1` = cond(2),
+     EXY = EXY, cov = EXY - EX * EY, rho = (EXY - EX * EY) / sqrt(VX * VY))
+
+# Verifica della proprieta' E(Y) = E_X[E(Y|X)]
+sum(px * c(cond(1)["media"], cond(2)["media"]))
+```
+
+L'ultima riga verifica numericamente la proprietà $E(Y)=E_X[E(Y\mid X)]$: $0.61\cdot3.1148+0.39\cdot2.7372=1.9+1.0675=2.9675$.
+
+::: {.esempio}
+**Esempio per una v.a. doppia continua**. Data $f(x,y)=x+y$ per $0\le x\le1,\ 0\le y\le1$ (0 altrove), calcolare momento misto, covarianza, correlazione, media condizionata.
+:::
+
+Svolgimento. $f\ge0$ e $\int_0^1\!\!\int_0^1(x+y)\,dx\,dy=\frac12+\frac12=1$. Le marginali sono $f_X(x)=x+\frac12$ e, per simmetria, $f_Y(y)=y+\frac12$.
+
+- Medie: $E(X)=\int_0^1x\big(x+\tfrac12\big)dx=\frac13+\frac14=\frac7{12}=E(Y)$.
+- Momento misto: $E[XY]=\int_0^1\!\!\int_0^1xy(x+y)\,dx\,dy=\int_0^1\!\!\int_0^1(x^2y+xy^2)\,dx\,dy=\frac13\cdot\frac12+\frac12\cdot\frac13=\frac13$.
+- Covarianza: $\operatorname{cov}(X,Y)=\frac13-\Big(\frac7{12}\Big)^2=\frac{48-49}{144}=-\frac1{144}$.
+- Varianze: $E(X^2)=\int_0^1x^2\big(x+\tfrac12\big)dx=\frac14+\frac16=\frac5{12}$, quindi $V(X)=\frac5{12}-\frac{49}{144}=\frac{11}{144}=V(Y)$.
+- Correlazione: $\rho=\dfrac{-1/144}{11/144}=-\dfrac1{11}$.
+- Media condizionata: $f(x\mid y)=\dfrac{x+y}{y+\frac12}$, quindi
+$$E(X\mid Y=y)=\frac{\int_0^1(x^2+xy)\,dx}{y+\frac12}=\frac{\frac13+\frac y2}{y+\frac12}=\frac{2+3y}{3(2y+1)}.$$
+
+Controllo con la proprietà della media condizionata: $E_Y[E(X\mid Y)]=\int_0^1\big(\tfrac13+\tfrac y2\big)dy=\frac13+\frac14=\frac7{12}=E(X)$.
+
+::: {.esempio}
+**Esercizio**. Data $f(x,y)=2$ per $0\le x,\ 0\le y,\ x+y\le1$ (0 altrove), calcolare la media condizionata $E(X\mid Y)$.
+:::
+
+Dall'esercizio 4, $f_Y(y)=2(1-y)$ per $0\le y\le1$. Quindi
+$$f(x\mid y)=\frac{2}{2(1-y)}=\frac{1}{1-y},\qquad 0\le x\le1-y,$$
+cioè $X\mid Y=y$ è uniforme su $[0,1-y]$. La media condizionata è
+$$E(X\mid Y=y)=\int_0^{1-y}\frac{x}{1-y}\,dx=\frac{1-y}{2},\qquad\text{ossia}\qquad E(X\mid Y)=\frac{1-Y}{2}.$$
+Controllo: $E(Y)=\int_0^1y\cdot2(1-y)\,dy=\frac13$, quindi $E_Y[E(X\mid Y)]=\frac{1-1/3}{2}=\frac13$, che coincide con $E(X)=\int_0^1x\cdot2(1-x)\,dx=\frac13$.
+
+## Distribuzione normale multivariata
+
+::: {.definizione}
+**Normale multivariata**. Ha un ruolo fondamentale in Statistica perché può essere vista come approssimazione e distribuzione limite di molte altre distribuzioni multivariate: risultato che deriva sostanzialmente dal teorema limite centrale. Con vettore delle medie $\boldsymbol\mu$ e matrice di covarianza $\boldsymbol\Sigma$ ha densità congiunta
+$$f(\mathbf x)=|2\pi\boldsymbol\Sigma|^{-1/2}\exp\Big\{-\frac12(\mathbf x-\boldsymbol\mu)'\boldsymbol\Sigma^{-1}(\mathbf x-\boldsymbol\mu)\Big\}$$
+e si indica con $\mathbf X\sim N(\boldsymbol\mu,\boldsymbol\Sigma)$. Qui $\mathbf x\in\mathbb{R}^m$, $|\cdot|$ è il determinante, $(\cdot)'$ la trasposta e $\boldsymbol\Sigma^{-1}$ l'inversa.
+:::
+
+::: {.nota}
+Perché la densità esista, $\boldsymbol\Sigma$ deve essere invertibile (cioè definita positiva, non solo semidefinita). Per $m=1$, con $\boldsymbol\Sigma=\sigma^2$, la formula diventa $(2\pi\sigma^2)^{-1/2}\exp\{-(x-\mu)^2/(2\sigma^2)\}$, cioè la normale univariata nota.
+:::
+
+```{r normale-grafico, fig.cap="Curve di livello della normale bivariata con medie nulle e varianze 1, per correlazione 0 e 0.7 (grafico illustrativo). La densità è calcolata con la formula della definizione.", fig.height=3.8, out.width="90%"}
+dmvn <- function(x, mu, Sigma) {
+  d <- x - mu
+  as.numeric(det(2 * pi * Sigma)^(-1/2) *
+               exp(-0.5 * t(d) %*% solve(Sigma) %*% d))
+}
+
+griglia <- expand.grid(x1 = seq(-3, 3, length.out = 80),
+                       x2 = seq(-3, 3, length.out = 80))
+
+crea <- function(rho) {
+  S <- matrix(c(1, rho, rho, 1), nrow = 2)
+  z <- apply(as.matrix(griglia), 1, dmvn, mu = c(0, 0), Sigma = S)
+  data.frame(griglia, z = z, rho = paste("rho =", rho))
+}
+df_norm <- rbind(crea(0), crea(0.7))
+
+ggplot(df_norm, aes(x1, x2, z = z)) +
+  geom_contour(colour = col_principale, bins = 8) +
+  facet_wrap(~rho) +
+  coord_fixed() +
+  labs(title = "Normale bivariata N(0, Sigma)", x = expression(x[1]), y = expression(x[2]))
+```
+
+I risultati seguenti sono enunciati dalle slide senza dimostrazione, quindi li diamo per buoni.
+
+::: {.teorema}
+**Teorema di Cramér-Wold e proposizione inversa**. Se $\mathbf X\sim N(\boldsymbol\mu,\boldsymbol\Sigma)$, qualsiasi vettore ottenuto come trasformazione lineare di $\mathbf X$ ha distribuzione normale multivariata. Vale anche l'inversa: $\mathbf X$ è normale multivariata se e solo se qualsiasi combinazione lineare non nulla delle sue componenti è normale.
+:::
+
+::: {.nota}
+Nella letteratura il nome "teorema di Cramér-Wold" indica di solito l'enunciato sulle proiezioni unidimensionali (la distribuzione di un vettore è determinata dalle distribuzioni di tutte le combinazioni lineari delle sue componenti). Qui seguiamo la denominazione delle slide.
+:::
+
+I **corollari** si ottengono dal risultato precedente con la scelta di una matrice $A$ opportuna. Per la formula sulla covarianza di una trasformazione lineare, $A\mathbf X$ ha media $A\boldsymbol\mu$ e matrice di covarianza $A\boldsymbol\Sigma A'$.
+
+::: {.dimostrazione}
+**Corollario 1 (marginali normali univariate).** Sia $A=\mathbf e_k'$ il vettore riga con un 1 nella posizione $k$ e zeri altrove. Allora $A\mathbf X=X_k$, che per il teorema è normale, con media $\mu_k$ e varianza $\mathbf e_k'\boldsymbol\Sigma\mathbf e_k=\sigma_k^2$.
+
+**Corollario 2 (sottovettori normali multivariati).** Sia $A$ la matrice che seleziona le componenti volute (ogni riga ha un 1 nella posizione della componente scelta). Allora $A\mathbf X$ è il sottovettore, normale multivariato con media $A\boldsymbol\mu$ e covarianza $A\boldsymbol\Sigma A'$ (la sottomatrice di $\boldsymbol\Sigma$ corrispondente).
+
+**Corollario 3 (combinazioni lineari).** È il teorema stesso, con $A$ qualsiasi.
+:::
+
+Il quarto risultato delle slide, cioè che le **distribuzioni condizionate** di sottoinsiemi di componenti sono a loro volta normali multivariate, viene enunciato senza dimostrazione e lo accettiamo.
+
+## Riepilogo
+
+- Una v.c. multivariata è una $m$-pla di v.c. definite sullo stesso spazio di probabilità. La congiunta ($P_m$ o $f_m$) contiene tutta l'informazione; la ripartizione $F_m$ unifica discreto e continuo.
+- **Marginali**: si sommano (o integrano) le variabili escluse. Da $m$ componenti se ne ricavano $2^m-2$.
+- **Condizionate**: congiunta divisa per la marginale delle variabili condizionanti.
+- **Indipendenza**: la congiunta (equivalentemente $F_m$) si fattorizza nel prodotto delle marginali; i momenti si fattorizzano. Indipendenza $\Rightarrow$ covarianza nulla, ma non viceversa.
+- $\operatorname{cov}(X,Y)=E[XY]-\mu_X\mu_Y$; $\boldsymbol\Sigma$ e $\mathbf P$ sono simmetriche e semidefinite positive.
+- $E(X)=E_Y[E(X\mid Y)]$ e $V(X\mid Y=y)=E[X^2\mid y]-[E(X\mid y)]^2$.
+- La normale multivariata è chiusa rispetto alle trasformazioni lineari, alle marginali e alle condizionate.
+
+::: {.attenzione}
+**Refusi e punti da controllare nelle slide.**
+
+- Slide 18: "distribuzione marginale" va letto "condizionata".
+- Slide 35: nella sezione delle continue compare "v.c. discrete" (copiato dal caso discreto).
+- Slide 49: la funzione dell'esercizio non fattorizza, quindi $X$ e $Y$ **non** sono indipendenti così com'è scritta (esercizio 7).
+- Slide 51: $g(x_1,\dots,x_n)$ va letto $g(x_1,\dots,x_m)$.
+- Slide 56 e 64: indice $y_i$ al posto di $y_j$ nella covarianza.
+- Slide 65: i passaggi della dimostrazione della covarianza abbreviano gli integrali.
+- Slide 67: nel passaggio intermedio manca il fattore $f(y)$ prima di $dy$.
+- Slide 68: nell'integrale della varianza condizionata manca il $dx$.
+:::

@@ -1,0 +1,271 @@
+/* ===== Base ===== */
+body {
+  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.65;
+  color: #2b2b2b;
+  background: #fafafa;
+}
+
+.main-container {
+  max-width: 1100px;
+}
+
+/* ===== Titoli ===== */
+h1.title {
+  color: #1f3a5f;
+  font-weight: 800;
+  border-bottom: 4px solid #e07a1f;
+  padding-bottom: 8px;
+}
+
+h1 {
+  color: #1f3a5f;
+  font-weight: 700;
+  margin-top: 60px;
+  padding: 10px 16px;
+  background: linear-gradient(90deg, #e8eef6, transparent);
+  border-left: 6px solid #1f3a5f;
+  border-radius: 4px;
+}
+
+h2 {
+  color: #2c5282;
+  margin-top: 40px;
+  border-bottom: 2px solid #e2e8f0;
+  padding-bottom: 4px;
+}
+
+h3 {
+  color: #e07a1f;
+  margin-top: 28px;
+}
+
+h4 {
+  color: #555;
+  font-style: italic;
+}
+
+/* ===== Indice laterale ===== */
+#TOC {
+  font-size: 14px;
+}
+
+.list-group-item.active,
+.list-group-item.active:hover,
+.list-group-item.active:focus {
+  background-color: #1f3a5f;
+  border-color: #1f3a5f;
+}
+
+/* ===== Riquadri ===== */
+.definizione, .teorema, .esempio, .attenzione, .nota, .intro-box {
+  margin: 20px 0;
+  padding: 14px 18px 14px 18px;
+  border-radius: 8px;
+  border-left: 6px solid;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  position: relative;
+}
+
+.definizione > :first-child::before,
+.teorema > :first-child::before,
+.esempio > :first-child::before,
+.attenzione > :first-child::before,
+.nota > :first-child::before {
+  display: block;
+  font-weight: 800;
+  font-size: 0.8em;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.definizione > p:last-child,
+.teorema > p:last-child,
+.esempio > p:last-child,
+.attenzione > p:last-child,
+.nota > p:last-child {
+  margin-bottom: 0;
+}
+
+/* Definizione: blu */
+.definizione {
+  background: #eaf2fb;
+  border-color: #2c5282;
+}
+.definizione > :first-child::before {
+  content: "📘 Definizione";
+  color: #2c5282;
+}
+
+/* Teorema: viola */
+.teorema {
+  background: #f3edf9;
+  border-color: #6b46c1;
+}
+.teorema > :first-child::before {
+  content: "📐 Teorema / Proprietà";
+  color: #6b46c1;
+}
+
+/* Esempio: verde */
+.esempio {
+  background: #eaf7ee;
+  border-color: #2f855a;
+}
+.esempio > :first-child::before {
+  content: "✏️ Esempio dalle slide";
+  color: #2f855a;
+}
+
+/* Attenzione: rosso */
+.attenzione {
+  background: #fdecea;
+  border-color: #c0392b;
+}
+.attenzione > :first-child::before {
+  content: "⚠️ Attenzione";
+  color: #c0392b;
+}
+
+/* Nota: arancio */
+.nota {
+  background: #fff4e6;
+  border-color: #e07a1f;
+}
+.nota > :first-child::before {
+  content: "💡 Nota";
+  color: #e07a1f;
+}
+
+/* Box introduttivo */
+.intro-box {
+  background: #f1f5f9;
+  border-color: #1f3a5f;
+}
+
+/* Legenda: i div vuoti usati come etichette */
+.intro-box .definizione,
+.intro-box .teorema,
+.intro-box .esempio,
+.intro-box .attenzione,
+.intro-box .nota {
+  display: inline-block;
+  margin: 4px 6px 4px 0;
+  padding: 4px 12px;
+  font-size: 0.9em;
+  font-weight: 600;
+  box-shadow: none;
+}
+.intro-box .definizione::before,
+.intro-box .teorema::before,
+.intro-box .esempio::before,
+.intro-box .attenzione::before,
+.intro-box .nota::before {
+  content: none;
+}
+
+/* ===== Formule, tabelle, codice ===== */
+.MathJax_Display, mjx-container[display="true"] {
+  background: #ffffff;
+  border-radius: 6px;
+  padding: 6px 0;
+}
+
+table {
+  margin: 18px auto;
+  border-collapse: collapse;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+}
+table th {
+  background: #1f3a5f;
+  color: #fff;
+  padding: 8px 14px;
+}
+table td {
+  padding: 8px 14px;
+  border-bottom: 1px solid #e2e8f0;
+}
+table tr:nth-child(even) {
+  background: #f4f7fb;
+}
+
+pre {
+  border-radius: 6px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+}
+
+img {
+  border-radius: 6px;
+}
+
+/* Didascalie dei grafici */
+.caption, p.caption {
+  text-align: center;
+  color: #666;
+  font-size: 0.9em;
+  font-style: italic;
+}
+
+/* ===== Stampa (PDF dal browser) ===== */
+@media print {
+  body { background: #fff; font-size: 12pt; }
+  h1 { page-break-before: always; }
+  .definizione, .teorema, .esempio, .attenzione, .nota {
+    page-break-inside: avoid;
+    box-shadow: none;
+  }
+}
+
+/* ===== Riquadri aggiuntivi: Ricorda e Dimostrazione ===== */
+.ricorda, .dimostrazione {
+  margin: 20px 0;
+  padding: 14px 18px;
+  border-radius: 8px;
+  border-left: 6px solid;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+.ricorda > :first-child::before,
+.dimostrazione > :first-child::before {
+  display: block;
+  font-weight: 800;
+  font-size: 0.8em;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.ricorda > p:last-child,
+.dimostrazione > p:last-child {
+  margin-bottom: 0;
+}
+
+/* Ricorda: azzurro-verde */
+.ricorda {
+  background: #e6f6f7;
+  border-color: #0f8b8d;
+}
+.ricorda > :first-child::before {
+  content: "🔁 Ricorda";
+  color: #0f8b8d;
+}
+
+/* Dimostrazione: grigio */
+.dimostrazione {
+  background: #f3f4f6;
+  border-color: #4a5568;
+}
+.dimostrazione > :first-child::before {
+  content: "✍️ Dimostrazione";
+  color: #4a5568;
+}
+.dimostrazione > :last-child::after {
+  content: "  ∎";
+  float: right;
+  color: #4a5568;
+}
+
+@media print {
+  .ricorda, .dimostrazione { page-break-inside: avoid; box-shadow: none; }
+}

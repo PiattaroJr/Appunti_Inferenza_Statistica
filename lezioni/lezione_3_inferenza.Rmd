@@ -1,0 +1,333 @@
+# Lezione 3: Teoria degli stimatori, proprietà
+
+<!-- File child: niente YAML qui. Il setup (librerie, tema, palette) è nel file principale. -->
+
+::: {.nota}
+**Fonte e convenzioni.** Slide *Teoria degli stimatori: proprietà* e file di esercizi E1 ed E3. Le formule sono dimostrate; sono dati per buoni i risultati che le slide non dimostrano (limite di Cramér-Rao, unicità dello stimatore efficiente, necessità della condizione sullo score, proprietà dello score, varianza di $S_n^2$). I riquadri **Ricorda** richiamano i prerequisiti, anche delle lezioni precedenti. I due grafici delle slide sono ricostruiti qui in modo illustrativo.
+:::
+
+## Il problema della stima
+
+La popolazione è modellizzata da una v.c. $X\sim f(x;\theta_1,\dots,\theta_k)$. Gli indici sintetici della popolazione (media $\mu=E(X)$, varianza $\sigma^2=\operatorname{Var}(X)$, asimmetria, ecc.) sono fissi ma incogniti e si indicano genericamente con il parametro $\theta$ (o con un vettore di parametri).
+
+::: {.definizione}
+**Stimatore e stima.**
+
+- *Prima dell'estrazione* il campione è un vettore di $n$ v.c. i.i.d. $X_1,\dots,X_n$. Uno **stimatore** $\hat\theta=T(X_1,\dots,X_n)$ è una statistica, cioè una funzione a valori reali del campione casuale. Essendo funzione di v.c., è a sua volta una v.c., con una propria distribuzione, una media $E(\hat\theta)$ e una varianza $\operatorname{Var}(\hat\theta)$.
+- *Dopo l'estrazione* il campione è una $n$-pla di numeri reali $x_1,\dots,x_n$. La **stima** $\hat\theta=T(x_1,\dots,x_n)$ è il singolo valore numerico ottenuto applicando $T$ ai dati.
+:::
+
+**Obiettivo della teoria della stima**: trovare uno stimatore la cui distribuzione sia posizionata il più vicino possibile al vero valore $\theta_0$ del parametro e con la minima dispersione attorno ad esso. Le proprietà desiderabili sono quattro: **sufficienza**, **non distorsione** (correttezza), **efficienza**, **consistenza**.
+
+```{r grafico-stimatore, fig.cap="Distribuzione di uno stimatore $\\hat\\theta$ rispetto al valore vero $\\theta_0$ (ricostruzione illustrativa del grafico delle slide): la distanza tra $E(\\hat\\theta)$ e $\\theta_0$ è la distorsione, l'ampiezza della curva è la dispersione.", fig.height=3.6, out.width="80%"}
+th0 <- 0; mu <- 0.6; s <- 0.8
+x   <- seq(-3, 4, length.out = 400)
+df1 <- data.frame(x = x, y = dnorm(x, mu, s))
+ymax <- dnorm(mu, mu, s)
+freccia <- arrow(ends = "both", length = unit(0.12, "cm"))
+
+ggplot(df1, aes(x, y)) +
+  geom_line(colour = col_principale, linewidth = 1) +
+  geom_vline(xintercept = th0, linetype = "dashed",
+             colour = col_secondaria, linewidth = 0.9) +
+  annotate("segment", x = mu, xend = mu, y = 0, yend = ymax,
+           colour = "grey40", arrow = freccia) +
+  annotate("segment", x = mu - s, xend = mu + s, y = 0.6 * ymax, yend = 0.6 * ymax,
+           colour = col_rifiuto, arrow = freccia) +
+  annotate("text", x = mu, y = 0.6 * ymax + 0.02, label = "Var(hat(theta))",
+           parse = TRUE, colour = col_rifiuto, vjust = 0) +
+  annotate("text", x = th0 - 0.1, y = ymax * 1.05, label = "Valore~vero~di~theta[0]",
+           parse = TRUE, colour = col_rifiuto, hjust = 1) +
+  scale_x_continuous(breaks = c(th0, mu),
+                     labels = expression(theta[0], E(hat(theta)))) +
+  labs(x = expression(hat(theta)), y = expression(f(hat(theta) * ";" * theta))) +
+  theme(axis.text.y = element_blank())
+```
+
+## Sufficienza
+
+::: {.definizione}
+**Stimatore sufficiente.** $T_n$ è sufficiente per $\theta$ se la distribuzione condizionata del campione $(X_1,\dots,X_n)$ dato $T_n=t_0$ **non dipende da $\theta$**.
+:::
+
+Interpretazione: uno stimatore sufficiente non disperde alcuna informazione campionaria su $\theta$. Noto il valore $t_0$ assunto da $T_n$, il campione originale non contiene altra informazione utile per $\theta$.
+
+::: {.esempio}
+**Uno stimatore non sufficiente.** Sia $X\sim U(0,\theta)$ e $\hat\theta=X_1$ (si usa solo la prima osservazione). Non è sufficiente, perché scarta l'informazione contenuta nelle altre $n-1$ osservazioni.
+:::
+
+::: {.dimostrazione}
+Verifica con la definizione. Per l'indipendenza la congiunta è $f(x_1,\dots,x_n;\theta)=\prod_if(x_i;\theta)$, quindi, dato $X_1=t$, la distribuzione condizionata (congiunta divisa per la marginale di $X_1$) lascia $X_2,\dots,X_n$ i.i.d. $U(0,\theta)$:
+$$f(x_2,\dots,x_n\mid X_1=t)=\prod_{i=2}^nf(x_i;\theta)=\frac1{\theta^{\,n-1}}\quad\text{per }0<x_i<\theta.$$
+Questa espressione **dipende da $\theta$**, quindi $X_1$ non è sufficiente.
+:::
+
+## Non distorsione
+
+::: {.definizione}
+**Distorsione (bias).** $\operatorname{bias}(\hat\theta)=E(\hat\theta)-\theta$.
+
+**Stimatore non distorto (corretto)** in campioni finiti: $\operatorname{bias}(\hat\theta)=0$, cioè $E(\hat\theta)=\theta$ per ogni $\theta\in\Theta$.
+
+**Asintoticamente non distorto**: $\displaystyle\lim_{n\to\infty}\operatorname{bias}(\hat\theta_n)=0\iff\lim_{n\to\infty}E(\hat\theta_n)=\theta$.
+:::
+
+- Se $\operatorname{bias}(\hat\theta)>0$, lo stimatore in media **sovrastima** $\theta$;
+- se $\operatorname{bias}(\hat\theta)<0$, in media **sottostima** $\theta$;
+- se $\operatorname{bias}(\hat\theta)=0$, in media non sovrastima né sottostima.
+
+## Errore quadratico medio ed efficienza
+
+::: {.definizione}
+**Errore quadratico medio (MSE).** Misura lo scostamento quadratico medio dello stimatore dal vero parametro:
+$$\operatorname{MSE}(\hat\theta)=E\big[(\hat\theta-\theta)^2\big].$$
+:::
+
+::: {.teorema}
+**Scomposizione dell'MSE.**
+$$\operatorname{MSE}(\hat\theta)=\operatorname{Var}(\hat\theta)+\big[\operatorname{bias}(\hat\theta)\big]^2.$$
+Se $\hat\theta$ è non distorto, $\operatorname{MSE}(\hat\theta)=\operatorname{Var}(\hat\theta)$.
+:::
+
+::: {.ricorda}
+- **Linearità** del valore atteso: $E(aU+bW)=aE(U)+bE(W)$.
+- Il valore atteso di una **costante** è la costante stessa.
+- $\operatorname{Var}(\hat\theta)=E\big[(\hat\theta-E(\hat\theta))^2\big]$ (definizione di varianza).
+:::
+
+::: {.dimostrazione}
+Si somma e si sottrae $E(\hat\theta)$ nello scostamento:
+$$\hat\theta-\theta=\underbrace{[\hat\theta-E(\hat\theta)]}_{A}+\underbrace{[E(\hat\theta)-\theta]}_{B}.$$
+Elevando al quadrato, $(\hat\theta-\theta)^2=A^2+B^2+2AB$. Prendendo il valore atteso (linearità),
+$$\operatorname{MSE}(\hat\theta)=E(A^2)+E(B^2)+2E(AB).$$
+
+- $E(A^2)=E\big[(\hat\theta-E(\hat\theta))^2\big]=\operatorname{Var}(\hat\theta)$ per definizione di varianza.
+- $B=E(\hat\theta)-\theta$ è una **costante** (non contiene v.c.), quindi $E(B^2)=B^2=[\operatorname{bias}(\hat\theta)]^2$.
+- Il doppio prodotto: $B$ esce dal valore atteso, quindi $2E(AB)=2B\,E(A)$, e
+$$E(A)=E[\hat\theta-E(\hat\theta)]=E(\hat\theta)-E(\hat\theta)=0,$$
+per cui il termine si annulla.
+
+Sommando si ottiene la tesi.
+:::
+
+L'MSE riassume in un solo numero la **precisione** (varianza) e l'**accuratezza** (distorsione) dello stimatore.
+
+::: {.definizione}
+**Efficienza relativa.** Dati due stimatori $\hat\theta_1,\hat\theta_2$ di $\theta$, $\hat\theta_1$ è **più efficiente** di $\hat\theta_2$ se $\operatorname{MSE}(\hat\theta_1)<\operatorname{MSE}(\hat\theta_2)$. L'efficienza relativa è
+$$\operatorname{eff}(\hat\theta_1\mid\hat\theta_2)=\frac{1/\operatorname{MSE}(\hat\theta_1)}{1/\operatorname{MSE}(\hat\theta_2)}=\frac{\operatorname{MSE}(\hat\theta_2)}{\operatorname{MSE}(\hat\theta_1)}.$$
+Se entrambi sono non distorti, per la scomposizione dell'MSE si riduce al rapporto inverso delle varianze, $\dfrac{\operatorname{Var}(\hat\theta_2)}{\operatorname{Var}(\hat\theta_1)}$. Se $\operatorname{eff}(\hat\theta_1\mid\hat\theta_2)>1$, $\hat\theta_1$ è preferibile.
+:::
+
+::: {.definizione}
+**UMVUE** (*Uniformly Minimum Variance Unbiased Estimator*). Uno stimatore non distorto $\hat\theta$ è UMVUE se ha varianza minima tra tutti gli stimatori non distorti di $\theta$, per ogni $\theta\in\Theta$.
+:::
+
+```{r grafico-confronto, fig.cap="Confronto tra stimatori (ricostruzione illustrativa): 1 e 2 sono non distorti, ma 1 è più concentrato (più efficiente); 3 è distorto ma poco disperso. Tra 2 e 3 la scelta si fa con l'MSE.", fig.height=3.6, out.width="85%"}
+x <- seq(-3, 4, length.out = 500)
+df2 <- rbind(
+  data.frame(x, y = dnorm(x, 0,   0.4), stimatore = "1: non distorto, concentrato"),
+  data.frame(x, y = dnorm(x, 0,   1.0), stimatore = "2: non distorto, disperso"),
+  data.frame(x, y = dnorm(x, 0.8, 0.5), stimatore = "3: distorto, concentrato")
+)
+
+ggplot(df2, aes(x, y, colour = stimatore)) +
+  geom_line(linewidth = 1) +
+  geom_vline(xintercept = 0, linetype = "dashed", colour = "grey40") +
+  scale_colour_manual(values = c(col_principale, col_secondaria, col_rifiuto)) +
+  scale_x_continuous(breaks = 0, labels = expression(theta)) +
+  labs(x = expression(hat(theta)), y = "Densità", colour = NULL) +
+  theme(legend.position = "bottom", axis.text.y = element_blank())
+```
+
+Tra due stimatori non distorti si sceglie quello con varianza minore (qui il 1). Tra uno stimatore non distorto ma molto disperso (2) e uno leggermente distorto ma molto concentrato (3), il criterio dell'MSE $=\operatorname{Var}+\operatorname{bias}^2$ bilancia le due componenti.
+
+## Limite di Cramér-Rao ed efficienza assoluta
+
+::: {.teorema}
+**Disuguaglianza di Cramér-Rao.** Sotto condizioni di regolarità della famiglia $f(x;\theta)$, per ogni stimatore non distorto $\hat\theta_n$,
+$$\operatorname{Var}(\hat\theta_n)\ge\frac1{I_n(\theta)},$$
+dove $I_n(\theta)$ è l'informazione di Fisher del campione (Lezione 2). Se esiste uno stimatore non distorto che raggiunge questo limite, è **unico**. Il teorema è dato per buono (le slide non lo dimostrano).
+:::
+
+::: {.definizione}
+**Efficienza assoluta.** Uno stimatore non distorto $\hat\theta_n$ è *efficiente in senso assoluto* se raggiunge il limite, $\operatorname{Var}(\hat\theta_n)=1/I_n(\theta)$. Per uno stimatore non distorto l'**indice di efficienza** è
+$$\operatorname{eff}(\hat\theta_n)=\frac{1/I_n(\theta)}{\operatorname{Var}(\hat\theta_n)}=\frac{1}{\operatorname{Var}(\hat\theta_n)\,I_n(\theta)}\le1,$$
+e vale 1 se e solo se lo stimatore è efficiente (per Cramér-Rao è sempre $\le1$).
+:::
+
+::: {.teorema}
+**Condizione necessaria e sufficiente per l'efficienza assoluta.** Esiste uno stimatore non distorto ed efficiente in senso assoluto per $\theta$ se e solo se lo score si fattorizza come
+$$V_n'(\theta)=\frac{\partial}{\partial\theta}\log L(\theta;\mathbf x)=I_n(\theta)\,(\hat\theta_n-\theta).$$
+:::
+
+::: {.dimostrazione}
+Verifico che la condizione sia sufficiente, usando le proprietà dello score della Lezione 2 ($E(V_n')=0$ e $\operatorname{Var}(V_n')=I_n(\theta)$), date per buone. Se $V_n'=I_n(\theta)(\hat\theta_n-\theta)$:
+
+- **Non distorsione.** $0=E(V_n')=I_n(\theta)\,[E(\hat\theta_n)-\theta]$ e $I_n(\theta)>0$, quindi $E(\hat\theta_n)=\theta$.
+- **Efficienza.** $\theta$ e $I_n(\theta)$ sono costanti rispetto al campione, quindi $\operatorname{Var}(V_n')=I_n(\theta)^2\operatorname{Var}(\hat\theta_n)$. Uguagliando a $I_n(\theta)$ si ottiene $\operatorname{Var}(\hat\theta_n)=1/I_n(\theta)$, cioè il limite di Cramér-Rao.
+
+L'implicazione inversa (necessità) è enunciata nelle slide senza dimostrazione e la accettiamo.
+:::
+
+## Proprietà asintotiche
+
+Descrivono il comportamento dello stimatore quando $n\to\infty$.
+
+::: {.definizione}
+1. **Asintotica non distorsione**: $\lim_{n\to\infty}E(\hat\theta_n)=\theta$.
+2. **Consistenza in media quadratica**: $\lim_{n\to\infty}\operatorname{MSE}(\hat\theta_n)=0$.
+3. **Consistenza quasi certa (forte)**: $P\big(\lim_{n\to\infty}\hat\theta_n=\theta\big)=1$.
+4. **Asintotica efficienza** (per stimatori non distorti): $\lim_{n\to\infty}\operatorname{eff}(\hat\theta_n)=1$.
+5. **Asintotica normalità**: la versione standardizzata converge in distribuzione alla normale standard,
+$$\lim_{n\to\infty}P\Big(\frac{\hat\theta_n-E(\hat\theta_n)}{\sqrt{\operatorname{Var}(\hat\theta_n)}}\le t\Big)=\Phi(t).$$
+:::
+
+::: {.teorema}
+**Consistenza in media quadratica, forma equivalente.**
+$$\lim_{n\to\infty}\operatorname{MSE}(\hat\theta_n)=0\iff\lim_{n\to\infty}\operatorname{Var}(\hat\theta_n)=0\ \text{ e }\ \lim_{n\to\infty}[\operatorname{bias}(\hat\theta_n)]^2=0.$$
+:::
+
+::: {.dimostrazione}
+Per la scomposizione, $\operatorname{MSE}=\operatorname{Var}+\operatorname{bias}^2$, somma di due termini **non negativi**. ($\Leftarrow$) Se entrambi tendono a 0, tende a 0 la somma. ($\Rightarrow$) Ciascun termine è minore o uguale della somma, quindi se la somma tende a 0 tendono a 0 anche i due termini.
+:::
+
+::: {.attenzione}
+Nella slide l'asintotica efficienza è scritta come $\lim\operatorname{Var}(\hat\theta_n)=1/I_n(\theta)$. Poiché $I_n$ dipende da $n$, il significato corretto è quello della forma equivalente $\operatorname{eff}(\hat\theta_n)=\dfrac{1}{\operatorname{Var}(\hat\theta_n)I_n(\theta)}\to1$, cioè il rapporto tra la varianza e il limite di Cramér-Rao tende a 1.
+:::
+
+## Proprietà degli stimatori di base
+
+Usando i risultati della Lezione 2:
+
+| Stimatore | $E(\cdot)$ | Distorsione | Varianza | MSE |
+|:--|:-:|:-:|:-:|:-:|
+| $\bar X_n$ (per $\mu$) | $\mu$ | $0$ | $\dfrac{\sigma^2}{n}$ | $\dfrac{\sigma^2}{n}$ |
+| $\hat\sigma_n^2$ (per $\sigma^2$) | $\dfrac{n-1}{n}\sigma^2$ | $-\dfrac{\sigma^2}{n}$ | (Lezione 2) | $\operatorname{Var}+\dfrac{\sigma^4}{n^2}$ |
+| $S_n^2$ (per $\sigma^2$) | $\sigma^2$ | $0$ | $\dfrac1n\Big[\bar\mu_4-\dfrac{n-3}{n-1}\sigma^4\Big]$ | $=\operatorname{Var}$ |
+
+- **$\bar X_n$**: $\lim_{n\to\infty}\operatorname{MSE}=\lim_{n\to\infty}\sigma^2/n=0$, quindi è non distorto e consistente in media quadratica.
+- **$\hat\sigma_n^2$**: la distorsione è $\frac{n-1}{n}\sigma^2-\sigma^2=-\frac{\sigma^2}{n}\neq0$ (stimatore distorto per $n$ finito, che sottostima $\sigma^2$). Poiché $-\sigma^2/n\to0$, è **asintoticamente non distorto**.
+- **$S_n^2$**: è non distorto per ogni $n$. Poiché la varianza è $\frac1n\big[\bar\mu_4-\frac{n-3}{n-1}\sigma^4\big]$ e la parentesi tende al valore finito $\bar\mu_4-\sigma^4$, la varianza tende a 0, e quindi anche $S_n^2$ è consistente in media quadratica. Lo stesso vale per $\hat\sigma_n^2$, perché sia la sua varianza sia $\operatorname{bias}^2=\sigma^4/n^2$ tendono a 0.
+
+## Esercizi
+
+::: {.nota}
+Per i due esercizi con combinazioni lineari serve la formula, valida se $X_1,\dots,X_n$ sono i.i.d. con media $m$ e varianza $v$ e $c_1,\dots,c_n$ sono costanti:
+$$E\Big(\sum_ic_iX_i\Big)=m\sum_ic_i,\qquad\operatorname{Var}\Big(\sum_ic_iX_i\Big)=v\sum_ic_i^2.$$
+Dimostrazione: la prima è la linearità. Per la seconda, le v.c. sono indipendenti, quindi la varianza della somma è la somma delle varianze (Lezione 1: covarianze nulle), e $\operatorname{Var}(c_iX_i)=c_i^2v$.
+:::
+
+### Esercizio 1: due stimatori della media di una Poisson
+
+::: {.esempio}
+**Traccia.** Sia $(X_1,\dots,X_n)$ un campione da $X\sim\text{Pois}(\lambda)$, con $E(X)=\operatorname{Var}(X)=\lambda$. Si considerano $\bar X_n$ e $T_n=\dfrac{X_1+X_n}{2}$ (con $n\ge2$). Calcolare l'MSE dei due stimatori e stabilire quale è più efficiente.
+:::
+
+**Stimatore $\bar X_n$.** $E(\bar X_n)=\frac1n(n\lambda)=\lambda$ (non distorto). $\operatorname{Var}(\bar X_n)=\frac1{n^2}(n\lambda)=\frac\lambda n$, quindi $\operatorname{MSE}(\bar X_n)=\frac\lambda n\to0$: è consistente in media quadratica.
+
+**Stimatore $T_n$.** $E(T_n)=\frac12(\lambda+\lambda)=\lambda$ (non distorto). Per l'indipendenza di $X_1$ e $X_n$,
+$$\operatorname{Var}(T_n)=\frac14\big[\operatorname{Var}(X_1)+\operatorname{Var}(X_n)\big]=\frac{2\lambda}4=\frac\lambda2=\operatorname{MSE}(T_n).$$
+La varianza **non tende a 0** al crescere di $n$, quindi $T_n$ non è consistente in media quadratica.
+
+**Efficienza relativa.**
+$$\operatorname{eff}(\bar X_n\mid T_n)=\frac{\operatorname{MSE}(T_n)}{\operatorname{MSE}(\bar X_n)}=\frac{\lambda/2}{\lambda/n}=\frac n2.$$
+Per $n>2$ è $>1$: $\bar X_n$ è **più efficiente** (per $n=2$ i due stimatori coincidono).
+
+### Esercizio 2: verifica di non distorsione, caso continuo
+
+::: {.esempio}
+**Traccia.** $X$ ha densità $f(x;\theta)=\theta x+\big(1-\frac\theta2\big)$ per $0\le x\le1$. Dato un campione casuale, si considerano
+$$V_n=\frac1{12}-\frac6n\sum_{i=1}^nX_i,\qquad T_n=\frac{12}n\sum_{i=1}^nX_i-6.$$
+Stabilire quale dei due è non distorto per $\theta$.
+:::
+
+**Valore atteso di $X$.**
+$$E(X)=\int_0^1x\Big[\theta x+1-\frac\theta2\Big]dx=\theta\Big[\frac{x^3}3\Big]_0^1+\Big(1-\frac\theta2\Big)\Big[\frac{x^2}2\Big]_0^1=\frac\theta3+\frac12-\frac\theta4=\frac{\theta+6}{12}.$$
+
+**$V_n$.** Per linearità,
+$$E(V_n)=\frac1{12}-\frac6n\cdot n\,\frac{\theta+6}{12}=\frac1{12}-\frac{\theta+6}2\neq\theta,$$
+quindi $V_n$ è **distorto**. L'uguaglianza vale al più per un solo valore di $\theta$, mentre la non distorsione richiede $E=\theta$ per ogni $\theta\in\Theta$.
+
+**$T_n$.**
+$$E(T_n)=\frac{12}n\cdot n\,\frac{\theta+6}{12}-6=(\theta+6)-6=\theta,$$
+quindi $T_n$ è **non distorto**.
+
+::: {.nota}
+La densità è ben definita: $\int_0^1f\,dx=\frac\theta2+1-\frac\theta2=1$, e $f\ge0$ in $[0,1]$ se $-2\le\theta\le2$ (dai valori agli estremi, $f(0)=1-\frac\theta2$ e $f(1)=1+\frac\theta2$). Quindi lo spazio parametrico è $\Theta=[-2,2]$.
+:::
+
+### Esercizio 3: popolazione Binomiale
+
+::: {.esempio}
+**Traccia.** Sia $X\sim\text{Bin}(3,p)$ e $(X_1,\dots,X_n)$ un campione casuale. Si considerano $\bar X_n$ e $T_n=\dfrac6n+\bar X_n$. Quale è più efficiente per la media $\mu=3p$?
+:::
+
+Per la binomiale, $E(X)=3p$ e $\operatorname{Var}(X)=3p(1-p)$.
+
+- **$\bar X_n$**: $E=3p$, distorsione 0, $\operatorname{MSE}(\bar X_n)=\operatorname{Var}(\bar X_n)=\dfrac{3p(1-p)}n$.
+- **$T_n$**: $E(T_n)=\frac6n+3p$, quindi $\operatorname{bias}(T_n)=\frac6n$. Sommare una costante non cambia la varianza: $\operatorname{Var}(T_n)=\operatorname{Var}(\bar X_n)=\frac{3p(1-p)}n$. Per la scomposizione,
+$$\operatorname{MSE}(T_n)=\frac{3p(1-p)}n+\frac{36}{n^2}.$$
+
+$$\operatorname{eff}(\bar X_n\mid T_n)=\frac{\frac{3p(1-p)}n+\frac{36}{n^2}}{\frac{3p(1-p)}n}=1+\frac{36}{3n\,p(1-p)}=1+\frac{12}{n\,p(1-p)}>1.$$
+Quindi $\bar X_n$ è **strettamente più efficiente** di $T_n$ per ogni $p\in(0,1)$.
+
+### Esercizio 4: quattro stimatori per una popolazione Esponenziale
+
+::: {.esempio}
+**Traccia.** Sia $X_1,X_2,X_3$ un campione da $X\sim\text{Esp}(\lambda)$, con $E(X)=\lambda$ e $\operatorname{Var}(X)=\lambda^2$. Si considerano
+$$T_1=X_1,\quad T_2=\frac{X_1+X_2}2,\quad T_3=\frac{X_1+2X_2}3,\quad T_4=\bar X_3=\frac{X_1+X_2+X_3}3.$$
+Verificare la non distorsione e individuare lo stimatore con MSE minimo.
+:::
+
+Con la formula delle combinazioni lineari ($m=\lambda$, $v=\lambda^2$): $E(T)=\lambda\sum c_i$ e $\operatorname{Var}(T)=\lambda^2\sum c_i^2$.
+
+| Stimatore | Coefficienti $c_i$ | $\sum c_i$ | $E(T)$ | $\operatorname{Var}(T)=\operatorname{MSE}(T)$ |
+|:-:|:-:|:-:|:-:|:-:|
+| $T_1$ | $(1,0,0)$ | 1 | $\lambda$ | $\lambda^2$ |
+| $T_2$ | $(\frac12,\frac12,0)$ | 1 | $\lambda$ | $\frac{\lambda^2+\lambda^2}4=\frac{\lambda^2}2$ |
+| $T_3$ | $(\frac13,\frac23,0)$ | 1 | $\lambda$ | $\frac{\lambda^2+4\lambda^2}9=\frac59\lambda^2$ |
+| $T_4$ | $(\frac13,\frac13,\frac13)$ | 1 | $\lambda$ | $\frac{3\lambda^2}9=\frac{\lambda^2}3$ |
+
+Tutti e quattro sono **non distorti** (coefficienti che sommano a 1), quindi MSE e varianza coincidono. Poiché $\frac13<\frac12<\frac59<1$, lo stimatore con MSE minimo è la media campionaria $T_4=\bar X_3$.
+
+```{r esp-stimatori}
+coef <- list(T1 = c(1, 0, 0), T2 = c(1, 1, 0) / 2,
+             T3 = c(1, 2, 0) / 3, T4 = c(1, 1, 1) / 3)
+data.frame(stimatore = names(coef),
+           somma_coef = sapply(coef, sum),                    # 1 = non distorto
+           var_su_lambda2 = sapply(coef, function(cc) sum(cc^2)),
+           row.names = NULL)
+```
+
+### Esercizio 5: stimatori per l'Uniforme $U(-1,b)$
+
+::: {.esempio}
+**Traccia.** Sia $X_1,\dots,X_8$ un campione da $X\sim U(-1,b)$ con $b>-1$, $E(X)=\frac{b-1}2$ e $\operatorname{Var}(X)=\frac{(b+1)^2}{12}$. Dati $T_1=2\bar X_8+1$ e $T_2=4\bar X_8-X_3-X_5+1$, verificare se sono non distorti, calcolarne l'MSE e stabilire quale è preferibile.
+:::
+
+**$T_1=2\bar X_8+1$.** $E(T_1)=2\cdot\frac{b-1}2+1=b$: **non distorto**. Per la varianza, $\operatorname{Var}(T_1)=4\operatorname{Var}(\bar X_8)=4\cdot\frac{(b+1)^2}{8\cdot12}=\frac{(b+1)^2}{24}=\operatorname{MSE}(T_1)$.
+
+**$T_2=4\bar X_8-X_3-X_5+1$.** Poiché $4\bar X_8=\frac12\sum_iX_i$, i coefficienti sono $\frac12$ per le sei osservazioni $i\ne3,5$ e $\frac12-1=-\frac12$ per $X_3$ e $X_5$. Quindi
+$$E(T_2)=\frac{b-1}2\Big(6\cdot\frac12-2\cdot\frac12\Big)+1=\frac{b-1}2\cdot2+1=b,$$
+**non distorto**. La varianza è
+$$\operatorname{Var}(T_2)=\operatorname{Var}(X)\Big(8\cdot\frac14\Big)=2\operatorname{Var}(X)=\frac{(b+1)^2}{6}=\operatorname{MSE}(T_2).$$
+
+**Efficienza relativa.**
+$$\operatorname{eff}(T_1\mid T_2)=\frac{\operatorname{MSE}(T_2)}{\operatorname{MSE}(T_1)}=\frac{(b+1)^2/6}{(b+1)^2/24}=4>1.$$
+$T_1$ è **4 volte più efficiente** di $T_2$, quindi nettamente preferibile.
+
+```{r unif-stimatori}
+c1 <- rep(2 / 8, 8)                    # T1 = 2 * media
+c2 <- rep(4 / 8, 8); c2[c(3, 5)] <- c2[c(3, 5)] - 1   # T2
+c(somma_c1 = sum(c1), somma_c2 = sum(c2),             # E(T) = b se la somma vale 2
+  var1_su_VarX = sum(c1^2), var2_su_VarX = sum(c2^2)) # Var(T) = Var(X) * somma dei quadrati
+```
+
+## Riepilogo
+
+- Uno **stimatore** è una statistica, quindi una v.c.; la **stima** è il suo valore sul campione osservato.
+- $\operatorname{bias}(\hat\theta)=E(\hat\theta)-\theta$; $\operatorname{MSE}(\hat\theta)=\operatorname{Var}(\hat\theta)+\operatorname{bias}(\hat\theta)^2$. Tra stimatori non distorti è migliore quello con varianza minore; in generale si confrontano gli MSE.
+- $\operatorname{eff}(\hat\theta_1\mid\hat\theta_2)=\operatorname{MSE}(\hat\theta_2)/\operatorname{MSE}(\hat\theta_1)$.
+- **Cramér-Rao**: per ogni stimatore non distorto $\operatorname{Var}(\hat\theta_n)\ge1/I_n(\theta)$. Lo stimatore efficiente esiste se e solo se $V_n'=I_n(\theta)(\hat\theta_n-\theta)$.
+- **Consistenza in media quadratica**: $\operatorname{MSE}\to0$, cioè $\operatorname{Var}\to0$ e $\operatorname{bias}\to0$.
+- $\bar X_n$ e $S_n^2$ sono non distorti e consistenti; $\hat\sigma_n^2$ è solo asintoticamente non distorto.

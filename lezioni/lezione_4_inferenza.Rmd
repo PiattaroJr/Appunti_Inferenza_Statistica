@@ -1,0 +1,376 @@
+# Lezione 4: Metodi di costruzione degli stimatori
+
+<!-- File child: niente YAML qui. Il setup (librerie, tema, palette) è nel file principale. -->
+
+::: {.nota}
+**Fonte e convenzioni.** Slide *Metodi di costruzione degli stimatori* e file di esercizi E3. Le formule sono dimostrate; sono dati per buoni i risultati che le slide non dimostrano (proprietà asintotiche degli stimatori dei momenti, teorema di Gauss-Markov, proprietà ottimali degli stimatori di massima verosimiglianza, teorema di Glivenko-Cantelli). I riquadri **Ricorda** richiamano i prerequisiti. Il grafico delle slide è ricostruito qui con le sue formule; il secondo grafico è un'aggiunta illustrativa.
+:::
+
+## Perché servono dei metodi di costruzione
+
+La teoria della stima cerca stimatori con proprietà desiderabili (sufficienza, non distorsione, efficienza, consistenza), ma la struttura del problema non suggerisce sempre la formula dello stimatore ottimale. Servono quindi metodi sistematici. I tre principali sono:
+
+1. **Metodo dei momenti** (MM);
+2. **Metodo dei minimi quadrati** (LS, *least squares*);
+3. **Metodo della massima verosimiglianza** (ML, *maximum likelihood*).
+
+## Metodo dei momenti (MM)
+
+::: {.definizione}
+**Principio di analogia.** Si uguagliano i momenti teorici della popolazione (funzioni dei parametri incogniti) ai corrispondenti momenti campionari. Con $m$ parametri $\boldsymbol\theta=(\theta_1,\dots,\theta_m)'$ si risolve il sistema di $m$ equazioni in $m$ incognite
+$$\mu_r(\theta_1,\dots,\theta_m)=M_{r,n},\qquad r=1,\dots,m,$$
+dove $\mu_r(\boldsymbol\theta)=E(X^r)$ è il momento teorico $r$-esimo dall'origine e $M_{r,n}=\frac1n\sum_{i=1}^nX_i^r$ quello campionario. Per $m=1$ il sistema è $E(X)=\bar X_n$.
+:::
+
+**Condizioni di applicabilità**: esistono i momenti della v.c. in numero pari ai parametri da stimare, e sono note le relazioni analitiche tra momenti e parametri. **Vantaggio**: non serve conoscere la forma della distribuzione, ma solo i suoi momenti.
+
+::: {.teorema}
+**Caso $m=2$.** Il sistema $\mu_1=\bar X_n$, $\mu_2=M_{2,n}$ equivale a porre $E(X)=\bar X_n$ e $\operatorname{Var}(X)=\hat\sigma_n^2$.
+:::
+
+::: {.dimostrazione}
+Dalla Lezione 2, $\hat\sigma_n^2=M_{2,n}-\bar X_n^2$, e per la popolazione $\operatorname{Var}(X)=\mu_2-\mu_1^2$. Se $\mu_1=\bar X_n$, la seconda equazione $\mu_2=M_{2,n}$ equivale a $\mu_2-\mu_1^2=M_{2,n}-\bar X_n^2$, cioè $\operatorname{Var}(X)=\hat\sigma_n^2$ (e viceversa).
+:::
+
+**Proprietà degli stimatori MM.** Sono semplici da ricavare, consistenti, asintoticamente non distorti e asintoticamente normali; non sempre efficienti (ad esempio quando il supporto dipende dai parametri); possono essere distorti per $n$ finito; possono dare risultati privi di senso (stime negative di parametri positivi, stime incongruenti con il supporto osservato). Queste proprietà sono date per buone. La ragione della consistenza si vede però sui momenti campionari:
+
+::: {.dimostrazione}
+Le $X_i$ sono i.i.d., quindi $E(M_{r,n})=\frac1n\sum_iE(X_i^r)=\mu_r$ (non distorto) e, per l'indipendenza,
+$$\operatorname{Var}(M_{r,n})=\frac1{n^2}\sum_i\operatorname{Var}(X_i^r)=\frac{\operatorname{Var}(X^r)}{n}\xrightarrow[n\to\infty]{}0$$
+se $\mu_{2r}$ è finito. Quindi $M_{r,n}$ è consistente in media quadratica per $\mu_r$, e lo stimatore MM, che è una funzione dei momenti campionari, eredita la consistenza.
+:::
+
+### Esempi
+
+::: {.esempio}
+**Esempio 1.** $X$ ha densità $f(x;\theta)=(\theta+1)x^\theta$ per $0\le x<1$, con $\theta\ge0$. Determinare lo stimatore dei momenti di $\theta$.
+:::
+
+Momento primo teorico:
+$$\mu_1=E(X)=(\theta+1)\int_0^1x^{\theta+1}dx=(\theta+1)\Big[\frac{x^{\theta+2}}{\theta+2}\Big]_0^1=\frac{\theta+1}{\theta+2}.$$
+Si pone $\bar X_n=\frac{\theta+1}{\theta+2}$ e si risolve:
+$$\bar X_n(\theta+2)=\theta+1\ \Rightarrow\ 2\bar X_n-1=\theta(1-\bar X_n)\ \Rightarrow\ \hat\theta_{MM}=\frac{2\bar X_n-1}{1-\bar X_n}.$$
+
+::: {.attenzione}
+Poiché $\theta\ge0$, il momento teorico $\frac{\theta+1}{\theta+2}$ varia in $[\frac12,1)$. Lo stimatore ha quindi senso solo per $\bar X_n\in[0.5,1)$: se nel campione $\bar X_n<0.5$ si ottiene una stima **negativa** di $\theta$, in contrasto con $\theta\ge0$.
+:::
+
+::: {.esempio}
+**Esempio 2.** Popolazione $X\sim\text{Bin}(N,p)$ con **entrambi** i parametri incogniti. Determinare gli stimatori MM di $N$ e $p$.
+:::
+
+I primi due momenti teorici sono $E(X)=Np$ e $\mu_2=\operatorname{Var}(X)+[E(X)]^2=Np(1-p)+(Np)^2$. Per il caso $m=2$ il sistema equivale a
+$$\begin{cases}Np=\bar X_n\\ Np(1-p)=\hat\sigma_n^2.\end{cases}$$
+Dividendo la seconda equazione per la prima, $1-p=\hat\sigma_n^2/\bar X_n$, quindi
+$$\hat p_{MM}=1-\frac{\hat\sigma_n^2}{\bar X_n},\qquad\hat N_{MM}=\frac{\bar X_n}{\hat p_{MM}}=\frac{\bar X_n}{1-\hat\sigma_n^2/\bar X_n}=\frac{\bar X_n^2}{\bar X_n-\hat\sigma_n^2}.$$
+
+::: {.attenzione}
+Se nel campione $\hat\sigma_n^2\ge\bar X_n$ gli stimatori danno valori negativi (o non definiti), quindi sono inutilizzabili.
+:::
+
+::: {.esempio}
+**Esempio 3.** Popolazione $X\sim N(\alpha,\beta^2)$. Determinare gli stimatori MM di $\alpha$ e $\beta^2$.
+:::
+
+I momenti teorici sono $\mu_1=\alpha$ e $\mu_2=\alpha^2+\beta^2$. Il sistema
+$$\begin{cases}\alpha=\bar X_n\\ \alpha^2+\beta^2=M_{2,n}\end{cases}\ \Longrightarrow\ \begin{cases}\hat\alpha_{MM}=\bar X_n\\ \hat\beta^2_{MM}=M_{2,n}-\bar X_n^2=\hat\sigma_n^2\end{cases}$$
+mostra che gli stimatori MM sono la media campionaria e la varianza campionaria (quella con divisore $n$, distorta).
+
+::: {.esempio}
+**Esempio 4.** Popolazione $X\sim\text{Pois}(\lambda)$. Determinare lo stimatore MM di $\lambda$ e confrontarlo con $S_n^2$.
+:::
+
+Dato che $\mu_1=E(X)=\lambda$, si ha $\hat\lambda_{MM}=\bar X_n$. Poiché anche $\operatorname{Var}(X)=\lambda$, si potrebbe pensare a $S_n^2$, ma il metodo con un solo parametro usa il momento primo. Anche $S_n^2$ è non distorto per $\lambda$, quindi l'efficienza relativa è il rapporto delle varianze. Con la formula della Lezione 2, $\operatorname{Var}(S_n^2)=\frac1n\big[\bar\mu_4-\frac{n-3}{n-1}\sigma^4\big]$.
+
+::: {.ricorda}
+Per la Poisson i momenti centrali sono $\bar\mu_2=\lambda$ e $\bar\mu_4=\lambda+3\lambda^2$.
+:::
+
+Sostituendo $\sigma^2=\lambda$ e $\bar\mu_4=\lambda+3\lambda^2$:
+$$\operatorname{Var}(S_n^2)=\frac1n\Big[\lambda+3\lambda^2-\frac{n-3}{n-1}\lambda^2\Big]=\frac1n\Big[\lambda+\frac{2n}{n-1}\lambda^2\Big]=\frac\lambda n+\frac{2\lambda^2}{n-1}.$$
+Poiché $\operatorname{Var}(\bar X_n)=\lambda/n$,
+$$\operatorname{eff}(\bar X_n\mid S_n^2)=\frac{\operatorname{Var}(S_n^2)}{\operatorname{Var}(\bar X_n)}=1+\frac{2n\lambda}{n-1}>1.$$
+Quindi $\bar X_n$ è **strettamente più efficiente** di $S_n^2$.
+
+::: {.esempio}
+**Esempio 5.** Popolazione $X\sim U(0,\theta)$. Determinare lo stimatore MM di $\theta$.
+:::
+
+$\mu_1=E(X)=\theta/2$, quindi $\bar X_n=\theta/2$ e $\hat\theta_{MM}=2\bar X_n$.
+
+::: {.attenzione}
+**Un paradosso dello stimatore MM.** Se con $n=3$ si osserva $\mathbf x=(1,20,3)$, allora $\bar x=8$ e $\hat\theta_{MM}=16$. Ma $\theta$ è l'estremo superiore del supporto, e non può essere minore del massimo osservato $x_{(3)}=20$: la stima è palesemente assurda. Accade perché $\bar X_n$ non è sufficiente per la v.c. Uniforme (il grafico della verosimiglianza più avanti lo mostra).
+:::
+
+## Metodo dei minimi quadrati (LS)
+
+Il principio è la minimizzazione della componente erratica: la realtà è scomposta come *componente osservabile + componente non osservabile*, e si vuole ridurre il peso della seconda.
+
+::: {.definizione}
+**Modello.** Ogni v.c. del campione è somma di una quantità deterministica $g(\theta)$, con $g$ nota a valori reali, e di un errore accidentale $\epsilon_i$:
+$$X_i=g(\theta)+\epsilon_i,\qquad E(\epsilon_i)=0,\quad\operatorname{Var}(\epsilon_i)=\sigma^2,\quad\operatorname{Cov}(\epsilon_i,\epsilon_j)=0\ (i\ne j).$$
+Errori a media nulla, varianza costante (omoschedasticità) e incorrelati. **Non serve conoscere la distribuzione** della v.c. che genera il campione.
+:::
+
+Lo stimatore LS è il valore di $\theta$ che minimizza la somma dei quadrati degli errori
+$$G(\theta)=\sum_{i=1}^ne_i^2=\sum_{i=1}^n\big[x_i-g(\theta)\big]^2.$$
+
+::: {.ricorda}
+Regola della funzione composta: $\dfrac{d}{d\theta}[u(\theta)]^2=2u(\theta)\,u'(\theta)$.
+:::
+
+::: {.teorema}
+**Equazione normale.** $\displaystyle\sum_{i=1}^n\big[x_i-g(\theta)\big]\,g'(\theta)=0.$
+:::
+
+::: {.dimostrazione}
+Con $u=x_i-g(\theta)$, $u'=-g'(\theta)$:
+$$\frac{dG}{d\theta}=\sum_{i=1}^n2\big[x_i-g(\theta)\big]\big(-g'(\theta)\big)=-2\sum_{i=1}^n\big[x_i-g(\theta)\big]g'(\theta).$$
+Annullando la derivata e dividendo per la costante $-2$ si ottiene l'equazione normale.
+:::
+
+**Caso $g(\theta)=\theta$** ($X_i=\theta+\epsilon_i$). Qui $G(\theta)=\sum_i(x_i-\theta)^2$ e $g'=1$:
+$$\frac{dG}{d\theta}=-2\sum_i(x_i-\theta)=0\ \Rightarrow\ \sum_ix_i-n\theta=0\ \Rightarrow\ \hat\theta_{LS}=\bar X_n.$$
+La derivata seconda $\frac{d^2G}{d\theta^2}=2n>0$ conferma che è un minimo (assoluto, perché $G$ è una parabola con concavità verso l'alto).
+
+::: {.esempio}
+**Modello $X_i=c_i\theta+\epsilon_i$.** Sia $E(X_i)=c_i\theta$ e $\operatorname{Var}(X_i)=\sigma^2$, con $c_i$ costanti note e errori incorrelati. Ricavare $\hat\theta_{LS}$ e verificarne le proprietà.
+:::
+
+Si minimizza $G(\theta)=\sum_i(x_i-c_i\theta)^2$. Qui $g'=c_i$ (dentro la somma), quindi
+$$\frac{dG}{d\theta}=-2\sum_ic_i(x_i-c_i\theta)=0\ \Rightarrow\ \sum_ic_ix_i-\theta\sum_ic_i^2=0\ \Rightarrow\ \hat\theta_{LS}=\frac{\sum_ic_iX_i}{\sum_ic_i^2},$$
+e $\frac{d^2G}{d\theta^2}=2\sum_ic_i^2>0$ (minimo). Lo stimatore $T_n=\hat\theta_{LS}$ è **lineare**, $T_n=\sum_id_iX_i$ con $d_i=\frac{c_i}{\sum_jc_j^2}$. Inoltre:
+
+- **Non distorto**: $E(T_n)=\dfrac{\sum_ic_i\,E(X_i)}{\sum_jc_j^2}=\dfrac{\sum_ic_i(c_i\theta)}{\sum_jc_j^2}=\theta$.
+- **Varianza** (le $X_i$ sono incorrelate, quindi la varianza della somma è la somma delle varianze):
+$$\operatorname{Var}(T_n)=\sum_id_i^2\operatorname{Var}(X_i)=\sigma^2\frac{\sum_ic_i^2}{\big(\sum_jc_j^2\big)^2}=\frac{\sigma^2}{\sum_ic_i^2}.$$
+
+::: {.teorema}
+**Teorema di Gauss-Markov** (dato per buono). Se $g(\cdot)$ è lineare nei parametri, gli stimatori LS sono **BLUE** (*Best Linear Unbiased Estimators*): hanno la varianza più piccola nella classe degli stimatori lineari e non distorti. Sono inoltre consistenti e asintoticamente normali.
+:::
+
+## Metodo della massima verosimiglianza (ML)
+
+::: {.definizione}
+**Principio di verosimiglianza.** Tra tutti i valori $\theta\in\Theta$ si sceglie quello che massimizza la probabilità (o la densità) di osservare il campione realizzato:
+$$\hat\theta_{ML}(\mathbf X)=\arg\max_{\theta\in\Theta}L(\theta;\mathbf X).$$
+Per un campione i.i.d., $L(\theta;\mathbf x)=\prod_if(x_i;\theta)$ e $\ell(\theta;\mathbf x)=\log L=\sum_i\log f(x_i;\theta)$. Poiché il logaritmo è crescente, $L$ e $\ell$ hanno lo stesso punto di massimo.
+:::
+
+### Problemi regolari
+
+::: {.definizione}
+**Problema regolare.** (1) Il supporto di $X$ **non dipende** dal parametro; (2) esistono finite le derivate prima e seconda di $L$ (o di $\ell$) rispetto a $\theta$.
+:::
+
+In un problema regolare la ricerca del massimo si fa con:
+
+- **equazione di log-verosimiglianza**: $\ell'(\theta;\mathbf x)=\dfrac{d}{d\theta}\ell(\theta;\mathbf x)=0$;
+- **condizione del secondo ordine**: $\ell''(\hat\theta_{ML};\mathbf x)<0$.
+
+::: {.definizione}
+**Score e informazione osservata.** Lo score è $S(\theta;\mathbf x)=\ell'(\theta;\mathbf x)=L'/L$. La **funzione di informazione** è $I_n(\theta;\mathbf x)=-\ell''(\theta;\mathbf x)=-\frac{d}{d\theta}S(\theta;\mathbf x)$, e valutata nella stima si ha l'**informazione di Fisher osservata**
+$$I_n(\hat\theta_{ML};\mathbf x)=-\ell''(\theta;\mathbf x)\Big|_{\theta=\hat\theta_{ML}}.$$
+:::
+
+::: {.nota}
+Qui $I_n$ è l'informazione *osservata*, calcolata sui dati. L'informazione di Fisher *attesa* della Lezione 2 è il valore atteso di questa quantità, $E[-\ell'']$. Più è grande $|\ell''|$ nel massimo, più la log-verosimiglianza è concentrata attorno a $\hat\theta_{ML}$ e più informazione danno i dati su $\theta$.
+:::
+
+```{r grafico-verosimiglianza-relativa, fig.cap="Verosimiglianza relativa $\\bar L(\\theta)$ del modello bernoulliano per $n=10$ ($\\sum x_i=8$) e $n=50$ ($\\sum x_i=40$): in entrambi i casi $\\bar x_n=0.8$ (ricostruzione del grafico delle slide).", fig.height=3.6, out.width="85%"}
+Lrel <- function(th, n, s) {          # verosimiglianza relativa bernoulliana
+  m <- s / n
+  (th / m)^s * ((1 - th) / (1 - m))^(n - s)
+}
+th <- seq(0, 1, length.out = 500)
+df_lr <- rbind(
+  data.frame(theta = th, L = Lrel(th, 10, 8),  n = "n = 10"),
+  data.frame(theta = th, L = Lrel(th, 50, 40), n = "n = 50")
+)
+
+ggplot(df_lr, aes(theta, L, colour = n, linetype = n)) +
+  geom_line(linewidth = 1) +
+  scale_colour_manual(values = c(col_principale, col_secondaria)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(x = expression(theta), y = expression(bar(L)(theta)),
+       colour = NULL, linetype = NULL) +
+  theme(legend.position = "bottom")
+```
+
+Il grafico mostra l'effetto di $n$: la stima $\hat\theta_{ML}=0.8$ non cambia, ma con $n=50$ la curva è molto più stretta, cioè la log-verosimiglianza è più concava e l'intervallo di valori di $\theta$ ritenuti verosimili dai dati si restringe. Per il modello bernoulliano (calcolato sotto) $I_n=\frac{n}{\bar x(1-\bar x)}$ vale $62.5$ per $n=10$ e $312.5$ per $n=50$.
+
+#### Modelli regolari a un parametro
+
+**Bernoulli** $X\sim\text{Ber}(\theta)$. Con $\sum x_i=n\bar x_n$,
+$$L=\theta^{n\bar x_n}(1-\theta)^{n(1-\bar x_n)},\qquad\ell=n\bar x_n\log\theta+n(1-\bar x_n)\log(1-\theta).$$
+$$\ell'=\frac{n\bar x_n}{\theta}-\frac{n(1-\bar x_n)}{1-\theta}=0\ \Rightarrow\ n\bar x_n(1-\theta)=n(1-\bar x_n)\theta\ \Rightarrow\ n\bar x_n-n\theta=0\ \Rightarrow\ \hat\theta_{ML}=\bar X_n.$$
+$$\ell''=-\frac{n\bar x_n}{\theta^2}-\frac{n(1-\bar x_n)}{(1-\theta)^2}\ \Rightarrow\ \ell''(\bar x_n)=-\frac{n}{\bar x_n}-\frac{n}{1-\bar x_n}=-\frac{n}{\bar x_n(1-\bar x_n)}<0,$$
+quindi $I_n=\dfrac{n}{\bar x_n(1-\bar x_n)}$.
+
+**Binomiale** $X\sim\text{Bin}(k,\theta)$ ($k$ noto). Il nucleo è $\ell=n\bar x_n\log\theta+n(k-\bar x_n)\log(1-\theta)$ (le costanti $\binom k{x_i}$ non dipendono da $\theta$).
+$$\ell'=\frac{n\bar x_n}\theta-\frac{n(k-\bar x_n)}{1-\theta}=0\ \Rightarrow\ \bar x_n(1-\theta)=(k-\bar x_n)\theta\ \Rightarrow\ \bar x_n=k\theta\ \Rightarrow\ \hat\theta_{ML}=\frac{\bar X_n}k.$$
+Con $\ell''=-\frac{n\bar x_n}{\theta^2}-\frac{n(k-\bar x_n)}{(1-\theta)^2}$ e, in $\hat\theta=\bar x_n/k$, $1-\hat\theta=(k-\bar x_n)/k$:
+$$\ell''(\hat\theta_{ML})=-\frac{nk^2}{\bar x_n}-\frac{nk^2}{k-\bar x_n}=-\frac{nk^3}{\bar x_n(k-\bar x_n)}<0,\qquad I_n=\frac{nk^3}{\bar x_n(k-\bar x_n)}.$$
+
+**Poisson** $X\sim\text{Pois}(\theta)$. $\ell=-n\theta+n\bar x_n\log\theta$ (a meno di costanti).
+$$\ell'=-n+\frac{n\bar x_n}\theta=0\ \Rightarrow\ \hat\theta_{ML}=\bar X_n;\qquad\ell''=-\frac{n\bar x_n}{\theta^2}\ \Rightarrow\ \ell''(\bar x_n)=-\frac n{\bar x_n}<0,\quad I_n=\frac n{\bar x_n}.$$
+
+**Geometrico** $f(x;\theta)=\theta(1-\theta)^x$, $x=0,1,\dots$ Con $S=\sum x_i$, $\ell=n\log\theta+S\log(1-\theta)$.
+$$\ell'=\frac n\theta-\frac S{1-\theta}=0\ \Rightarrow\ n(1-\theta)=\theta S\ \Rightarrow\ \hat\theta_{ML}=\frac n{n+S}=\frac1{1+\bar X_n}.$$
+Con $\ell''=-\frac n{\theta^2}-\frac S{(1-\theta)^2}$ e, in $\hat\theta$, $\hat\theta=\frac n{n+S}$, $1-\hat\theta=\frac S{n+S}$:
+$$\ell''(\hat\theta_{ML})=-\frac{(n+S)^2}n-\frac{(n+S)^2}S=-\frac{(n+S)^3}{nS}<0,\qquad I_n=\frac{(n+S)^3}{nS}.$$
+
+**Esponenziale** $f(x;\theta)=\theta e^{-\theta x}$. $\ell=n\log\theta-n\bar x_n\theta$.
+$$\ell'=\frac n\theta-n\bar x_n=0\ \Rightarrow\ \hat\theta_{ML}=\frac1{\bar X_n};\qquad\ell''=-\frac n{\theta^2}<0\ \Rightarrow\ I_n=n\bar x_n^2\ \ (\text{in }\hat\theta=1/\bar x_n).$$
+Con la parametrizzazione $f(x)=\frac1\lambda e^{-x/\lambda}$, $E(X)=\lambda$, si ha $\ell=-n\log\lambda-n\bar x_n/\lambda$, $\ell'=-\frac n\lambda+\frac{n\bar x_n}{\lambda^2}=0\Rightarrow\hat\lambda_{ML}=\bar X_n$, e $\ell''(\bar x_n)=\frac n{\bar x_n^2}-\frac{2n}{\bar x_n^2}=-\frac n{\bar x_n^2}$, quindi $I_n=\frac n{\bar x_n^2}$.
+
+#### Modello normale
+
+**$\mu=\theta$ incognita, $\sigma^2$ nota.** $\ell(\theta)=-\frac1{2\sigma^2}\sum_i(x_i-\theta)^2$ (a meno di costanti), quindi
+$$\ell'=\frac1{\sigma^2}\sum_i(x_i-\theta)=0\ \Rightarrow\ \hat\theta_{ML}=\bar X_n;\qquad\ell''=-\frac n{\sigma^2}<0,\quad I_n=\frac n{\sigma^2}.$$
+
+**$\mu$ nota, $\sigma^2=\theta$ incognita.** $\ell(\theta)=-\frac n2\log\theta-\frac1{2\theta}\sum_i(x_i-\mu)^2$, quindi
+$$\ell'=-\frac n{2\theta}+\frac1{2\theta^2}\sum_i(x_i-\mu)^2=0\ \Rightarrow\ \hat\theta_{ML}=\frac1n\sum_i(X_i-\mu)^2.$$
+La derivata seconda è $\ell''=\frac n{2\theta^2}-\frac1{\theta^3}\sum_i(x_i-\mu)^2$ e in $\hat\theta$, dove $\sum_i(x_i-\mu)^2=n\hat\theta$, vale $\frac n{2\hat\theta^2}-\frac n{\hat\theta^2}=-\frac n{2\hat\theta^2}<0$: $I_n=\dfrac n{2\hat\theta^2}$.
+
+**Entrambi incogniti** ($\theta_1=\mu$, $\theta_2=\sigma^2$). $\ell(\theta_1,\theta_2)=-\frac n2\log\theta_2-\frac1{2\theta_2}\sum_i(x_i-\theta_1)^2$. Con più parametri si risolve il **sistema delle equazioni di log-verosimiglianza** (score nullo):
+$$\begin{cases}\dfrac{\partial\ell}{\partial\theta_1}=\dfrac1{\theta_2}\sum_i(x_i-\theta_1)=0\ \Rightarrow\ \hat\theta_1=\bar X_n\\[2mm]\dfrac{\partial\ell}{\partial\theta_2}=-\dfrac n{2\theta_2}+\dfrac1{2\theta_2^2}\sum_i(x_i-\theta_1)^2=0\ \Rightarrow\ \hat\theta_2=\dfrac1n\sum_i(X_i-\bar X_n)^2=\hat\sigma_n^2.\end{cases}$$
+Quindi gli stimatori ML di media e varianza normali sono $\bar X_n$ e $\hat\sigma_n^2$ (la varianza distorta).
+
+::: {.ricorda}
+Per una matrice simmetrica $2\times2$ $M=\begin{bmatrix}m_{11}&m_{12}\\m_{12}&m_{22}\end{bmatrix}$: se $m_{11}>0$ e $\det M>0$ allora $M$ è definita positiva. Infatti, completando il quadrato,
+$$\mathbf z'M\mathbf z=m_{11}\Big(z_1+\frac{m_{12}}{m_{11}}z_2\Big)^2+\frac{\det M}{m_{11}}z_2^2>0\quad\text{per }\mathbf z\neq\mathbf 0.$$
+Un punto stazionario è un massimo se la matrice Hessiana $H$ è definita negativa, cioè se $-H$ è definita positiva.
+:::
+
+**Condizioni di massimo per $k=2$.** Con $H$ la matrice delle derivate seconde di $\ell$ (Hessiana), il massimo richiede che una derivata seconda diagonale sia negativa e che
+$$|J|=\det(-H)=\frac{\partial^2\ell}{\partial\theta_1^2}\frac{\partial^2\ell}{\partial\theta_2^2}-\Big(\frac{\partial^2\ell}{\partial\theta_1\partial\theta_2}\Big)^2>0.$$
+Nel caso normale, $\frac{\partial^2\ell}{\partial\theta_1^2}=-\frac n{\theta_2}$, $\frac{\partial^2\ell}{\partial\theta_1\partial\theta_2}=-\frac1{\theta_2^2}\sum_i(x_i-\theta_1)$ (nulla in $\theta_1=\bar x_n$) e $\frac{\partial^2\ell}{\partial\theta_2^2}=\frac n{2\theta_2^2}-\frac1{\theta_2^3}\sum_i(x_i-\theta_1)^2$, che in $\hat\theta_2=\hat\sigma_n^2$ (dove $\sum_i(x_i-\bar x_n)^2=n\hat\sigma_n^2$) vale $-\frac n{2\hat\sigma_n^4}$:
+$$H(\bar x_n,\hat\sigma_n^2)=\begin{bmatrix}-\dfrac n{\hat\sigma_n^2}&0\\0&-\dfrac n{2\hat\sigma_n^4}\end{bmatrix},\qquad|J|=\frac{n^2}{2\hat\sigma_n^6}>0.$$
+Poiché la prima derivata seconda è negativa e $|J|>0$, il punto è un massimo. La **matrice di informazione di Fisher osservata** è $I_n(\hat{\boldsymbol\theta}_{ML})=-H(\hat{\boldsymbol\theta}_{ML})$.
+
+### Problemi non regolari
+
+Si hanno quando il supporto dipende dal parametro (ad esempio $U(0,\theta)$, $U(\theta-1,\theta+1)$) o quando la densità ha punti di non derivabilità (ad esempio Laplace, con il valore assoluto). Non si usano le derivate: si studia direttamente l'andamento di $L(\theta;\mathbf x)$.
+
+**Uniforme $U(0,\theta)$.** La densità $\frac1\theta$ vale su $(0,\theta)$, quindi $L$ è non nulla solo se tutte le osservazioni sono $\le\theta$, cioè $\theta\ge x_{(n)}$ con $x_{(n)}=\max\{x_i\}$:
+$$L(\theta;\mathbf x)=\frac1{\theta^n}\,I_{[x_{(n)},\infty)}(\theta).$$
+$L=0$ per $\theta<x_{(n)}$ ed è **decrescente** per $\theta\ge x_{(n)}$ (perché $\theta^{-n}$ decresce), quindi il massimo è nel punto $\hat\theta_{ML}=X_{(n)}$, dove $L$ non è derivabile.
+
+```{r grafico-uniforme, fig.cap="Verosimiglianza di $U(0,\\theta)$ per il campione $(1,20,3)$ (grafico illustrativo). La stima dei momenti $2\\bar x=16$ cade dove $L=0$, la stima ML è $x_{(3)}=20$.", fig.height=3.4, out.width="80%"}
+x  <- c(1, 20, 3); n <- length(x)
+th <- seq(5, 40, length.out = 700)
+df_u <- data.frame(th = th, L = ifelse(th >= max(x), th^(-n), 0))
+ymax <- max(df_u$L)
+
+ggplot(df_u, aes(th, L)) +
+  geom_line(colour = col_principale, linewidth = 1) +
+  geom_vline(xintercept = 2 * mean(x), linetype = "dashed", colour = col_rifiuto) +
+  geom_vline(xintercept = max(x), linetype = "dashed", colour = col_secondaria) +
+  annotate("text", x = 2 * mean(x) - 0.5, y = 0.9 * ymax, hjust = 1,
+           label = "stima MM = 16", colour = col_rifiuto) +
+  annotate("text", x = max(x) + 0.5, y = 0.9 * ymax, hjust = 0,
+           label = "stima ML = 20", colour = col_secondaria) +
+  labs(x = expression(theta), y = expression(L(theta)))
+```
+
+**Uniforme $U(\theta-1,\theta+1)$.** La densità è $\frac12$ su $[\theta-1,\theta+1]$. Tutte le osservazioni devono stare nell'intervallo: $\theta-1\le x_{(1)}$ e $x_{(n)}\le\theta+1$, cioè $x_{(n)}-1\le\theta\le x_{(1)}+1$. Quindi
+$$L(\theta;\mathbf x)=\frac1{2^n}\,I_{[x_{(n)}-1,\;x_{(1)}+1]}(\theta),$$
+costante su tutto l'intervallo: **ogni** punto dell'intervallo è un massimo e la stima ML **non è unica**.
+
+**Laplace** $f(x;\theta)=\frac12e^{-|x-\theta|}$. $\ell(\theta)=-n\log2-\sum_i|x_i-\theta|$, quindi massimizzare $\ell$ equivale a minimizzare $\sum_i|x_i-\theta|$. Per $\theta$ diverso dalle osservazioni, la derivata di $|x_i-\theta|$ rispetto a $\theta$ vale $+1$ se $x_i<\theta$ e $-1$ se $x_i>\theta$, quindi
+$$\frac d{d\theta}\sum_i|x_i-\theta|=\#\{x_i<\theta\}-\#\{x_i>\theta\}.$$
+La somma decresce finché a sinistra di $\theta$ ci sono meno osservazioni che a destra e cresce dopo: il minimo è dove i due conteggi si equilibrano, cioè nella **mediana campionaria**, $\hat\theta_{ML}=\text{Me}(x_1,\dots,x_n)$.
+
+### Proprietà degli stimatori ML
+
+Sotto condizioni di regolarità valgono (date per buone, le slide non le dimostrano):
+
+1. **Sufficienza**: se esiste uno stimatore sufficiente per $\theta$, lo stimatore ML è funzione di esso.
+2. **Invarianza**: se $\hat\theta$ è lo stimatore ML di $\theta$ e $\psi=d(\theta)$ è una funzione biunivoca, allora $d(\hat\theta)$ è lo stimatore ML di $\psi$.
+3. **Consistenza** e **asintotica non distorsione**.
+4. **Asintotica normalità ed efficienza** (teorema di Cramér, BAN, *Best Asymptotically Normal*):
+$$\hat\theta_{n,ML}\xrightarrow{d}N\Big(\theta,\frac1{I_n(\theta)}\Big),$$
+cioè raggiungono asintoticamente il limite di Cramér-Rao.
+
+::: {.nota}
+**Esempio di invarianza.** Nell'Esponenziale, con $\theta=1/\lambda$ si ha $\hat\theta_{ML}=1/\bar X_n$, e per la proprietà $\hat\lambda_{ML}=1/\hat\theta_{ML}=\bar X_n$, che coincide con il risultato ottenuto sopra con la parametrizzazione di media $\lambda$.
+:::
+
+**Limiti.** Gli stimatori ML possono essere distorti per $n$ finito; possono non essere unici (come per $U(\theta-1,\theta+1)$), non esistere o cadere ai bordi dello spazio parametrico.
+
+**Stima ML non parametrica.** Secondo la slide (teorema di Glivenko-Cantelli), la funzione di ripartizione empirica $F_n(x)=\frac1n\sum_{i=1}^nI(X_i\le x)$ è lo stimatore ML della ripartizione teorica $F(x)$. È dato per buono.
+
+### Algoritmi numerici
+
+Se l'equazione di verosimiglianza non ha soluzione in forma chiusa (ad esempio per la Cauchy) si usano algoritmi iterativi (metodo della sostituzione, Newton-Raphson, Fisher scoring).
+
+::: {.ricorda}
+**Sviluppo di Taylor al primo ordine**: $g(\theta)\simeq g(a)+g'(a)(\theta-a)$ per $\theta$ vicino ad $a$.
+:::
+
+::: {.teorema}
+**Newton-Raphson.**
+$$\hat\theta_m=\hat\theta_{m-1}-\frac{\ell'(\hat\theta_{m-1})}{\ell''(\hat\theta_{m-1})}=\hat\theta_{m-1}+\big[J(\hat\theta_{m-1})\big]^{-1}\ell'(\hat\theta_{m-1}),\qquad J=-\ell''.$$
+:::
+
+::: {.dimostrazione}
+Si cerca la radice $\hat\theta$ di $\ell'(\theta)=0$. Sviluppando $\ell'$ attorno a $\hat\theta_{m-1}$:
+$$0=\ell'(\hat\theta)\simeq\ell'(\hat\theta_{m-1})+\ell''(\hat\theta_{m-1})(\hat\theta-\hat\theta_{m-1}).$$
+Risolvendo per $\hat\theta$ si ottiene il nuovo valore $\hat\theta_m=\hat\theta_{m-1}-\ell'(\hat\theta_{m-1})/\ell''(\hat\theta_{m-1})$. Poiché $J=-\ell''$, il segno meno diventa il "$+[J]^{-1}$" della seconda forma.
+:::
+
+**Fisher scoring.** Si sostituisce l'informazione osservata $J$ con quella **attesa** $I(\theta)=E[-\ell''(\theta)]$:
+$$\hat\theta_m=\hat\theta_{m-1}+\big[I(\hat\theta_{m-1})\big]^{-1}\ell'(\hat\theta_{m-1}).$$
+
+## Esercizi (file E3)
+
+### Esercizio 1: stima ML per $f(x;\theta)=5^{-\theta}\theta x^{\theta-1}$
+
+::: {.esempio}
+**Traccia.** $X_1,\dots,X_n$ è un campione da $f(x;\theta)=5^{-\theta}\theta x^{\theta-1}$ per $0<x<5$, $\theta>0$. Determinare lo stimatore ML di $\theta$.
+:::
+
+Il supporto $(0,5)$ non dipende da $\theta$: problema regolare.
+$$L(\theta;\mathbf x)=\prod_{i=1}^n5^{-\theta}\theta x_i^{\theta-1}=5^{-n\theta}\theta^n\prod_ix_i^{\theta-1},\qquad\ell(\theta;\mathbf x)=-n\theta\log5+n\log\theta+(\theta-1)\sum_i\log x_i.$$
+$$\ell'(\theta)=-n\log5+\frac n\theta+\sum_i\log x_i=0\ \Rightarrow\ \frac n\theta=n\log5-\sum_i\log x_i\ \Rightarrow\ \hat\theta_{ML}=\frac n{n\log5-\sum_i\log X_i}=\frac n{\sum_i\log(5/X_i)}.$$
+Poiché $X_i<5$, ogni $\log(5/X_i)>0$, quindi la stima è positiva. La derivata seconda $\ell''(\theta)=-\frac n{\theta^2}<0$ per ogni $\theta>0$: $\hat\theta_{ML}$ è l'unico punto di massimo (assoluto).
+
+### Esercizio 2: stima MM per $f(x;\theta)=\frac2\theta\big(1-\frac x\theta\big)$
+
+::: {.esempio}
+**Traccia.** $X$ ha densità $f(x;\theta)=\frac2\theta\big(1-\frac x\theta\big)$ per $0\le x\le\theta$. (1) Calcolare $E(X)$ e $\operatorname{Var}(X)$; (2) determinare lo stimatore MM $T$; (3) verificare se è distorto e calcolarne l'MSE.
+:::
+
+**Momenti.**
+$$E(X)=\frac2\theta\int_0^\theta\Big(x-\frac{x^2}\theta\Big)dx=\frac2\theta\Big(\frac{\theta^2}2-\frac{\theta^2}3\Big)=\frac\theta3,\qquad E(X^2)=\frac2\theta\Big(\frac{\theta^3}3-\frac{\theta^3}4\Big)=\frac{\theta^2}6,$$
+$$\operatorname{Var}(X)=E(X^2)-[E(X)]^2=\frac{\theta^2}6-\frac{\theta^2}9=\frac{\theta^2}{18}.$$
+
+**Stimatore MM.** $\bar X_n=\frac\theta3\Rightarrow T=3\bar X_n$.
+
+**Proprietà.** $E(T)=3E(\bar X_n)=3\cdot\frac\theta3=\theta$: **non distorto**. Quindi l'MSE coincide con la varianza:
+$$\operatorname{MSE}(T)=\operatorname{Var}(T)=9\operatorname{Var}(\bar X_n)=9\cdot\frac{\theta^2/18}n=\frac{\theta^2}{2n}.$$
+
+### Esercizio 3: stima MM per $f(x;\theta)=\frac{2x}{\theta^2}$
+
+::: {.esempio}
+**Traccia.** $X$ ha densità $f(x;\theta)=\frac{2x}{\theta^2}$ per $0<x<\theta$. (1) Calcolare $E(X)$ e $\operatorname{Var}(X)$; (2) determinare lo stimatore MM $\hat\theta$; (3) verificare non distorsione e consistenza.
+:::
+
+**Momenti.**
+$$E(X)=\frac2{\theta^2}\int_0^\theta x^2dx=\frac2{\theta^2}\cdot\frac{\theta^3}3=\frac23\theta,\qquad E(X^2)=\frac2{\theta^2}\int_0^\theta x^3dx=\frac{\theta^2}2,$$
+$$\operatorname{Var}(X)=\frac{\theta^2}2-\frac49\theta^2=\frac{\theta^2}{18}.$$
+
+**Stimatore MM.** $\bar X_n=\frac23\theta\Rightarrow\hat\theta_{MM}=\frac32\bar X_n$.
+
+**Proprietà.** $E(\hat\theta)=\frac32\cdot\frac23\theta=\theta$: **non distorto**. Varianza (e quindi MSE):
+$$\operatorname{Var}(\hat\theta)=\frac94\operatorname{Var}(\bar X_n)=\frac94\cdot\frac{\theta^2/18}n=\frac{\theta^2}{8n}\xrightarrow[n\to\infty]{}0,$$
+quindi $\hat\theta$ è **consistente in media quadratica**.
+
+## Riepilogo
+
+- **Metodo dei momenti**: uguaglia $E(X^r)$ a $M_{r,n}$ per $r=1,\dots,m$. Semplice e senza ipotesi sulla distribuzione, ma può dare stime prive di senso (negative, o incongruenti con il supporto, come $2\bar x<x_{(n)}$ per l'Uniforme).
+- **Minimi quadrati**: minimizza $\sum[x_i-g(\theta)]^2$; l'equazione normale è $\sum[x_i-g(\theta)]g'(\theta)=0$. Per $X_i=c_i\theta+\epsilon_i$, $\hat\theta_{LS}=\sum c_iX_i/\sum c_i^2$ con varianza $\sigma^2/\sum c_i^2$; è BLUE se $g$ è lineare.
+- **Massima verosimiglianza**: massimizza $L$ (o $\ell$). Nei problemi regolari: $\ell'=0$ e $\ell''<0$; con $k$ parametri, sistema di score nullo e Hessiana definita negativa. Nei problemi non regolari si studia direttamente $L$ ($X_{(n)}$ per $U(0,\theta)$; mediana per Laplace; massimo non unico per $U(\theta-1,\theta+1)$).
+- Gli stimatori ML sono (sotto regolarità) funzioni delle statistiche sufficienti, invarianti, consistenti, asintoticamente normali ed efficienti (BAN).
+- Quando $\ell'=0$ non si risolve in forma chiusa: Newton-Raphson (informazione osservata) o Fisher scoring (informazione attesa).

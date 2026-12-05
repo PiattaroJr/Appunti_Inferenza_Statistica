@@ -1,0 +1,636 @@
+# Lezione 6: Test delle ipotesi
+
+<!-- File child: niente YAML qui. Il setup (librerie, tema, palette) è nel file principale. -->
+
+::: {.nota}
+**Fonte e convenzioni.** Slide *Test delle ipotesi* (versione 2024, 105 slide) e la sintesi di NotebookLM. Le formule sono dimostrate; sono dati per buoni i risultati che le slide non dimostrano (lemma di Neyman-Pearson, per cui le slide rinviano a Piccolo, pp. 622-623; teorema di Wilks; legame formale tra test e intervalli in generale, Rohatgi 1976). I riquadri **Ricorda** richiamano i prerequisiti delle lezioni precedenti. I grafici sono ricostruiti dalle slide. Nelle slide la regione critica è $C_0$ e quella di accettazione $C_1$; nel testo preferisco dire "non rifiuto" invece di "accetto". Nei test su due popolazioni le slide indicano con $m$ la numerosità di $X$ e con $n$ quella di $Y$ (nei test sulle proporzioni i ruoli sono invertiti): seguo le slide in ciascuna sezione.
+:::
+
+## La logica del test delle ipotesi
+
+Il test statistico è una decisione operativa presa sulla base di risultati sperimentali, tenendo conto di considerazioni probabilistiche, in tre fasi: (1) formulare un'ipotesi sulla v.c. $X$; (2) osservare il campione casuale; (3) in base ai risultati campionari, decidere se rifiutare l'ipotesi.
+
+::: {.definizione}
+**Ipotesi statistica.** È un'affermazione sulla distribuzione di una o più v.c. Si può derivare un test supponendo nota la distribuzione di $X$, per cui l'inferenza riguarda solo i parametri che la specificano (**test parametrici**), oppure senza assunzioni sulla forma analitica della distribuzione, e allora l'inferenza riguarda sia la forma sia i parametri (test non parametrici, Lezione 7). Qui si studiano i test parametrici.
+:::
+
+::: {.definizione}
+**Ipotesi semplice e composta.** Un'ipotesi è **semplice** se specifica completamente la distribuzione della v.c.; altrimenti è **composta**. Perché sia semplice servono due condizioni insieme: (1) l'ipotesi è *puntuale*, cioè individua un solo punto dello spazio parametrico; (2) non ci sono altri parametri incogniti.
+:::
+
+::: {.esempio}
+**Esempi.**
+
+- $X\sim N(\mu,9)$: $H:\mu=15$ è semplice, $H:\mu>15$ è composta.
+- $X\sim N(\mu,\sigma^2)$ con $\sigma^2$ incognita: $H:\mu=15$ **non** è semplice (non specifica completamente la distribuzione).
+- $X\sim\text{Ber}(p)$:
+
+| $H_0$ | $H_1$ | Tipo | Spazio parametrico |
+|:-:|:-:|:--|:-:|
+| $p=0.3$ | $p=0.8$ | entrambe semplici | $\{0.3,0.8\}$ |
+| $p=0.3$ | $p>0.3$ | $H_0$ semplice, $H_1$ composta unilaterale | $[0.3,1]$ |
+| $p=0.3$ | $p<0.3$ | $H_0$ semplice, $H_1$ composta unilaterale | $[0,0.3]$ |
+| $p=0.3$ | $p\neq0.3$ | $H_0$ semplice, $H_1$ composta bidirezionale | $[0,1]$ |
+| $p\le0.3$ | $p>0.3$ | entrambe composte | $[0,1]$ |
+:::
+
+::: {.definizione}
+**Formulazione.** Sia $\Theta_0\subset\Theta$. Si verifica l'**ipotesi nulla** $H_0:\theta\in\Theta_0$ contro l'**alternativa** $H_1:\theta\in\Theta_1$, con
+$$\Theta_0\cup\Theta_1=\Theta,\qquad\Theta_0\cap\Theta_1=\emptyset.$$
+Se $H_0$ è semplice, $\Theta_0$ è il singolo punto $\theta_0$. Se l'ipotesi composta include valori in una sola direzione ($\theta>\theta_0$) è **unidirezionale**, altrimenti **bidirezionale**.
+:::
+
+**Scelta di $H_0$ e $H_1$.** $H_0$ definisce di norma la situazione sperimentale "conservatrice" (status quo); $H_1$ è quella che porta a una scoperta. La logica dell'inferenza è cauta verso l'innovazione: si rifiuta $H_0$ solo se i dati sono veramente incompatibili con essa. È la logica della giurisprudenza: $H_0$ "l'imputato è innocente" vale fino a prova contraria, perché è più grave condannare un innocente che assolvere un colpevole.
+
+### Regioni, errori e potenza
+
+Il test è una regola basata sullo spazio campionario $C$, che si divide in due regioni con $C_0\cup C_1=C$ e $C_0\cap C_1=\emptyset$: se $\mathbf x\in C_1$ non si rifiuta $H_0$; se $\mathbf x\in C_0$ si rifiuta $H_0$ (e si accetta $H_1$). $C_0$ è la **regione critica** (o di rifiuto) del test. Il test è quindi una corrispondenza tra spazio campionario e spazio parametrico, a cui si affianca una valutazione probabilistica. Combinando i due stati di natura con le due azioni si hanno quattro situazioni:
+
+| | $H_0$ vera | $H_0$ falsa |
+|:--|:-:|:-:|
+| Non rifiuto $H_0$ | $G_1$ (corretta) | $E_2$ (errore di II tipo) |
+| Rifiuto $H_0$ | $E_1$ (errore di I tipo) | $G_2$ (corretta) |
+
+::: {.definizione}
+$$P(G_1)=P(\mathbf X\notin C_0\mid H_0)=1-\alpha,\qquad P(E_1)=P(\mathbf X\in C_0\mid H_0)=\alpha,$$
+$$P(E_2)=P(\mathbf X\notin C_0\mid H_1)=\beta,\qquad P(G_2)=P(\mathbf X\in C_0\mid H_1)=1-\beta=\gamma.$$
+
+- $\alpha$ è la probabilità dell'**errore di I tipo** (rifiutare $H_0$ vera), detta **livello di significatività**, ampiezza (*size*) della regione critica o ampiezza del test;
+- $\beta$ è la probabilità dell'**errore di II tipo** (non rifiutare $H_0$ falsa);
+- $\gamma=1-\beta$ è la **potenza** del test, la probabilità di rifiutare correttamente $H_0$.
+:::
+
+Se l'alternativa è puntuale, $\beta$ e $\gamma$ sono valori; se $H_1$ non è puntuale sono invece funzioni dello specifico $\theta\in\Theta_1$ (**funzione potenza**, più avanti).
+
+::: {.esempio}
+**Un esempio introduttivo: 30 lanci di una moneta.** Per verificare se una moneta è truccata si fanno $n=30$ lanci, con $X\sim\text{Ber}(\theta)$ e $\theta=P(\text{Testa})$. Si verifica $H_0:\theta=\frac12$ contro l'alternativa (supposta nota) $H_1:\theta=\frac23$. Sotto $\theta$, $\sum_iX_i\sim\text{Bin}(30,\theta)$. Si definiscono due regioni critiche:
+
+- $C_0'$: si rifiuta $H_0$ se il numero di Teste è $>25$;
+- $C_0''$: si rifiuta $H_0$ se il numero di Teste è $>17$.
+:::
+
+- Con $C_0'$: $\alpha=P\big(\sum X_i>25\mid\theta=\tfrac12\big)=\sum_{i=26}^{30}\binom{30}i(\tfrac12)^i(\tfrac12)^{30-i}=0.000029738$ e $\beta=P\big(\sum X_i\le25\mid\theta=\tfrac23\big)=\sum_{i=0}^{25}\binom{30}i(\tfrac23)^i(\tfrac13)^{30-i}=0.98777028$ (quindi $1-\alpha=0.99997026$ e $1-\beta=0.01222972$);
+- con $C_0''$: $\alpha=\sum_{i=18}^{30}\binom{30}i(\tfrac12)^{30}=0.18079730$ e $\beta=\sum_{i=0}^{17}\binom{30}i(\tfrac23)^i(\tfrac13)^{30-i}=0.16601103$ (quindi $1-\alpha=0.81920270$ e $1-\beta=0.83398897$).
+
+$C_0'$ ha un errore di I tipo molto basso ma un errore di II tipo piuttosto alto; $C_0''$ ha un $\alpha$ più alto ma un $\beta$ più basso. Succede in generale: più è bassa la probabilità dell'errore di I tipo, più sale quella dell'errore di II tipo.
+
+```{r l6-monete-test}
+n <- 30
+alfa_k <- function(k) 1 - pbinom(k, n, 0.5)    # alpha = P(Y > k | theta = 1/2)
+beta_k <- function(k) pbinom(k, n, 2 / 3)      # beta  = P(Y <= k | theta = 2/3)
+
+k <- c(25, 17, 19)
+data.frame(regione = paste0("Y > ", k), alpha = alfa_k(k), beta = beta_k(k))
+```
+
+::: {.nota}
+Un'aggiunta mia, non presente nelle slide: la terza riga è la regione $\{Y>19\}$, cioè $Y\ge20$, la più ampia con $\alpha\le0.05$ ($\alpha=0.049$), con $\beta=0.415$. Il criterio classico (fissare $\alpha\simeq0.05$ e minimizzare $\beta$) sceglie proprio questa soglia.
+:::
+
+### Determinazione della regione critica
+
+Sarebbe auspicabile una regione critica con $\alpha$ e $\beta$ entrambi piccoli, ma a $n$ fissato i due errori sono legati in modo inverso.
+
+::: {.teorema}
+**Relazione inversa tra $\alpha$ e $\beta$.** Se si restringe la regione critica, $\alpha$ diminuisce ma $\beta$ aumenta.
+:::
+
+::: {.dimostrazione}
+Siano $C_0'\subset C_0$ due regioni critiche. Per la monotonia della probabilità,
+$$P(\mathbf X\in C_0'\mid H_0)\le P(\mathbf X\in C_0\mid H_0)\quad\text{e}\quad P(\mathbf X\in C_0'\mid H_1)\le P(\mathbf X\in C_0\mid H_1).$$
+La regione più piccola ha quindi $\alpha$ minore, ma anche potenza minore, cioè $\beta'=1-P(\mathbf X\in C_0'\mid H_1)\ge\beta$.
+:::
+
+Il grafico delle slide mostra $\beta=\beta(\alpha)$ come curva convessa decrescente. Lo ricostruisco per il test $Z$ unilaterale destro (si ricava più avanti): $\beta=\Phi(z_\alpha-\delta)$, con $\delta=\frac{(\theta_1-\theta_0)\sqrt n}\sigma$.
+
+```{r l6-grafico-alfa-beta, fig.cap="Relazione tra $\\alpha$ e $\\beta$ (ricostruzione del grafico delle slide con il caso del test $Z$ unilaterale, $\\delta=2$): al diminuire di uno dei due errori l'altro aumenta.", fig.height=3.4, out.width="65%"}
+delta <- 2
+alfa  <- seq(0.001, 0.999, length.out = 400)
+bet   <- pnorm(qnorm(1 - alfa) - delta)
+
+ggplot(data.frame(alfa, bet), aes(alfa, bet)) +
+  geom_line(colour = col_principale, linewidth = 1) +
+  scale_x_continuous(breaks = c(0, 1)) +
+  scale_y_continuous(breaks = c(0, 1)) +
+  labs(x = expression(alpha), y = expression(beta))
+```
+
+**Criterio classico.** Nella tradizione si ritiene più grave l'errore di I tipo: si fissa $\alpha$ e, tra tutte le regioni critiche con quel $\alpha$, si cerca quella che minimizza $\beta$.
+
+::: {.definizione}
+**Regione critica ottimale (RCO).** Una regione critica $C_0$ per $H_0$ è **ottimale di ampiezza $\alpha$** (*Best Critical Region of size $\alpha$*) se $P(\mathbf X\in C_0\mid H_0)=\alpha$ e, per qualsiasi altra regione critica $C_0'$ della stessa ampiezza $\alpha$,
+$$\beta(C_0)=P(\mathbf X\notin C_0\mid H_1)<P(\mathbf X\notin C_0'\mid H_1)=\beta(C_0'),$$
+oppure, equivalentemente, $\gamma(C_0)=P(\mathbf X\in C_0\mid H_1)>P(\mathbf X\in C_0'\mid H_1)=\gamma(C_0')$.
+:::
+
+## Il lemma di Neyman e Pearson
+
+::: {.teorema}
+**Lemma di Neyman-Pearson** (dato per buono). Sia $\mathbf X$ un campione casuale da $X\sim f(x;\theta)$ e si verifichi $H_0:\theta=\theta_0$ contro $H_1:\theta=\theta_1$. Con $L(\theta;\mathbf X)$ la verosimiglianza, la regione critica di ampiezza $\alpha$ (RCO) è la regione $C_0$ dello spazio campionario che soddisfa
+$$\frac{L(\theta_1;\mathbf X)}{L(\theta_0;\mathbf X)}\ge c,\qquad P(\mathbf X\in C_0\mid H_0)=\alpha.$$
+:::
+
+::: {.esempio}
+**Applicazione: RCO per la media di una Normale.** $X\sim N(\theta,\sigma^2)$ con $\sigma^2$ nota; $H_0:\theta=\theta_0$ contro $H_1:\theta=\theta_1$ con $\theta_1>\theta_0$. Ricavare la RCO.
+:::
+
+La verosimiglianza normale è $L(\theta;\mathbf x)\propto\exp\{-\frac1{2\sigma^2}\sum_i(x_i-\theta)^2\}$ (la costante comune si semplifica nel rapporto). **Passo 1**: la condizione del lemma è
+$$\frac{L(\theta_1)}{L(\theta_0)}=\exp\Big\{-\frac1{2\sigma^2}\Big[\sum_i(X_i-\theta_1)^2-\sum_i(X_i-\theta_0)^2\Big]\Big\}\ge c.$$
+**Passo 2**: si sviluppano i quadrati, $(X_i-\theta_1)^2-(X_i-\theta_0)^2=-2X_i(\theta_1-\theta_0)+\theta_1^2-\theta_0^2$, e si somma su $i$:
+$$\sum_i(X_i-\theta_1)^2-\sum_i(X_i-\theta_0)^2=-2(\theta_1-\theta_0)\sum_iX_i+n(\theta_1^2-\theta_0^2).$$
+**Passo 3**: sostituendo e passando ai logaritmi (crescenti),
+$$\frac{(\theta_1-\theta_0)}{\sigma^2}\sum_iX_i-\frac{n(\theta_1^2-\theta_0^2)}{2\sigma^2}\ge\log c.$$
+Poiché $\theta_1-\theta_0>0$ si può dividere senza cambiare verso e isolare la somma, e dividendo per $n$:
+$$\sum_iX_i\ge\frac{\sigma^2\log c}{\theta_1-\theta_0}+\frac n2(\theta_1+\theta_0)\ \Longrightarrow\ \bar X_n\ge\frac{\sigma^2\log c}{n(\theta_1-\theta_0)}+\frac12(\theta_1+\theta_0)=k.$$
+**Passo 4**: la costante $k$ si fissa con il livello. Sotto $H_0$, $\bar X_n\sim N(\theta_0,\sigma^2/n)$, quindi
+$$\alpha=P(\bar X_n\ge k\mid H_0)=1-\Phi\Big(\frac{k-\theta_0}{\sigma/\sqrt n}\Big)\ \Rightarrow\ k=\theta_0+z_\alpha\frac\sigma{\sqrt n},$$
+dove $z_\alpha$ è il quantile $1-\alpha$ della normale standard, $\Phi(z_\alpha)=1-\alpha$. **Passo 5**: la RCO è
+$$RCO:\ \bar X_n\ge\theta_0+z_\alpha\frac\sigma{\sqrt n}.$$
+
+**Commento.** Nella costruzione il valore di $\theta_1$ si è rivelato irrilevante (conta solo il segno $\theta_1>\theta_0$): la regione trovata è RCO, per $\alpha$ fissato, per **tutte** le alternative semplici $\theta_1>\theta_0$. Quindi è ottimale per $H_0:\theta=\theta_0$ contro $H_1:\theta>\theta_0$.
+
+::: {.nota}
+Due osservazioni mie. (1) Per $\theta_1<\theta_0$ la divisione per $\theta_1-\theta_0<0$ inverte il verso: la RCO diventa $\bar X_n\le k$, e dalla condizione $P(\bar X_n\le k\mid H_0)=\Phi\big(\frac{k-\theta_0}{\sigma/\sqrt n}\big)=\alpha$ si ha $k=\theta_0+z_{1-\alpha}\frac\sigma{\sqrt n}=\theta_0-z_\alpha\frac\sigma{\sqrt n}$ (è il caso sinistro delle slide). (2) Nell'esempio della moneta il rapporto $\frac{L(2/3)}{L(1/2)}=\frac{2^{y+30}}{3^{30}}$ è crescente in $y$, quindi la regione ottimale ha la forma $\{Y\ge k\}$, come le due regioni confrontate.
+:::
+
+### Funzione potenza e test uniformemente più potenti
+
+Quando l'alternativa è composta si definisce la funzione potenza.
+
+::: {.definizione}
+**Funzione potenza.** Sia $\Theta$ lo spazio parametrico, suddiviso da $H_0:\theta\in\Theta_0$ e $H_1:\theta\notin\Theta_0$. La funzione potenza è
+$$\gamma(\theta)=P(\mathbf X\in C_0\mid\theta),\qquad\theta\in\Theta.$$
+Per $\theta\in\Theta_0$ è la probabilità dell'errore di I tipo; per $\theta\in\Theta_1$ è la potenza, e $\beta(\theta)=1-\gamma(\theta)$.
+
+Una regione critica che, per l'intera alternativa composta, non dipende dal particolare valore $\theta_1$ e risulta RCO per ogni $\theta_1\in\Theta_1$, definisce un test **uniformemente più potente** (UMPT).
+:::
+
+Per il test $Z$ unilaterale destro ($Z_n=\frac{\bar X_n-\mu_0}{\sigma/\sqrt n}\ge z_\alpha$), se la media vera è $\mu$ si ha $\bar X_n\sim N(\mu,\sigma^2/n)$, quindi $Z_n=Z+\frac{(\mu-\mu_0)\sqrt n}\sigma$ con $Z\sim N(0,1)$, e
+$$\gamma(\mu)=P(Z_n\ge z_\alpha\mid\mu)=1-\Phi\Big(z_\alpha-\frac{(\mu-\mu_0)\sqrt n}\sigma\Big).$$
+Vale $\alpha$ in $\mu=\mu_0$, cresce con $\mu$ e con $n$; con $\mu=\mu_1$ e $\delta=\frac{(\mu_1-\mu_0)\sqrt n}\sigma$ si ottiene $\beta=\Phi(z_\alpha-\delta)$, la formula usata per il grafico.
+
+## Test del rapporto di verosimiglianza (LRT)
+
+::: {.definizione}
+**Rapporto di verosimiglianza generalizzato.** Sia $\mathbf X$ un campione casuale da $X\sim f(x;\theta)$ e si verifichi $H_0:\theta\in\Theta_0$ contro $H_1:\theta\in\Theta_1$, con $\Theta_0\cup\Theta_1=\Theta$ e $\Theta_0\cap\Theta_1=\emptyset$. Con $L(\theta;\mathbf x)$ la verosimiglianza,
+$$\Lambda(\mathbf x)=\frac{\sup_{\theta\in\Theta_0}L(\theta;\mathbf x)}{\sup_{\theta\in\Theta}L(\theta;\mathbf x)}=\frac{\sup_{\theta\in\Theta_0}L(\theta;\mathbf x)}{L(\hat\theta_{ML};\mathbf x)},$$
+dove il denominatore è il massimo assoluto della verosimiglianza, raggiunto nello stimatore di massima verosimiglianza $\hat\theta_{ML}$. Sostituendo $\mathbf X$ a $\mathbf x$, $\Lambda(\mathbf X)$ è una statistica (non dipende da $\theta$).
+
+**Regola**: si rifiuta $H_0$ se e solo se $\Lambda(\mathbf x)\le\lambda_0$, con $\lambda_0$ fissato dal livello $\alpha$.
+:::
+
+::: {.dimostrazione}
+**$0<\Lambda\le1$.** Il numeratore è un massimo su $\Theta_0$ e il denominatore un massimo sull'insieme più grande $\Theta\supseteq\Theta_0$, che non può essere minore: quindi $\Lambda\le1$. È positivo perché la verosimiglianza è positiva nel suo massimo.
+:::
+
+**Significato intuitivo.** Se $\Lambda(\mathbf x)$ è vicino a $1$, il numeratore è molto "vicino" al denominatore (il massimo assoluto): $H_0$ è molto verosimile e si è portati a non rifiutarla. Se $\Lambda(\mathbf x)$ è "lontano" da $1$, cioè vicino a $0$, $H_0$ è poco verosimile e si rifiuta. Se la distribuzione di $\Lambda(\mathbf X)$ è nota, $\lambda_0$ si determina in modo esatto da $P(\Lambda(\mathbf X)\le\lambda_0\mid H_0)=\alpha$; altrimenti si ricorre ad approssimazioni asintotiche.
+
+::: {.teorema}
+**Teorema di Wilks** (dato per buono). Sotto opportune condizioni di regolarità, se $H_0$ è vera,
+$$-2\log\Lambda(\mathbf X)\xrightarrow{d}\chi^2_g,\qquad g=\dim(\Theta)-\dim(\Theta_0),$$
+cioè la differenza tra la dimensione dello spazio parametrico complessivo ($H_0\cup H_1$) e quella sotto $H_0$.
+:::
+
+::: {.nota}
+Un'illustrazione mia (non nelle slide): per la media di una $N(\mu,\sigma^2)$ con $\sigma^2$ nota e $H_0:\mu=\mu_0$, il massimo assoluto è in $\hat\mu_{ML}=\bar x$, e
+$$\Lambda=\frac{L(\mu_0)}{L(\bar x)}=\exp\Big\{-\frac1{2\sigma^2}\Big[\sum_i(x_i-\mu_0)^2-\sum_i(x_i-\bar x)^2\Big]\Big\}=\exp\Big\{-\frac{n(\bar x-\mu_0)^2}{2\sigma^2}\Big\},$$
+perché $\sum_i(x_i-\mu_0)^2=\sum_i(x_i-\bar x)^2+n(\bar x-\mu_0)^2$ (identità della Lezione 2). Quindi $-2\log\Lambda=\frac{n(\bar x-\mu_0)^2}{\sigma^2}=Z_n^2\sim\chi^2_1$ (esattamente), in accordo con Wilks ($g=1-0=1$). Rifiutare per $\Lambda$ piccolo equivale a rifiutare per $|Z_n|$ grande: il LRT coincide con il test $Z$ bilaterale.
+:::
+
+## Procedura operativa per un test delle ipotesi
+
+1. Data la popolazione $X\sim f(x;\theta)$ con $f$ nota e $\theta$ incognito, si definiscono $H_0$ e $H_1$.
+2. Si fissa il livello di significatività $\alpha$.
+3. Si estrae il campione casuale $(X_1,\dots,X_n)$.
+4. Si definisce la **statistica test** $T_n$ e si ricava la sua distribuzione sotto $H_0$.
+5. Si definisce la regione critica imponendo che $\alpha$ sia la probabilità di errore di I tipo. Ha una di tre forme:
+
+| Alternativa | Regione critica $RC(\alpha)$ | Soglia |
+|:--|:--|:--|
+| unidirezionale destra | $T_n\ge c_\alpha$ | $c_\alpha$ è il quantile $1-\alpha$ di $T_n$ |
+| unidirezionale sinistra | $T_n\le c_{1-\alpha}$ | $c_{1-\alpha}$ è il quantile $\alpha$ di $T_n$ |
+| bidirezionale | $T_n\le c_{1-\alpha/2}$ oppure $T_n\ge c_{\alpha/2}$ | quantili $\alpha/2$ e $1-\alpha/2$ di $T_n$ |
+
+6. Con il campione osservato si calcola $t_n=T(x_1,\dots,x_n)$: se $t_n\in RC(\alpha)$ si rifiuta $H_0$ (decisione errata con probabilità $\alpha$); se $t_n\notin RC(\alpha)$ **non si può rifiutare** $H_0$.
+
+Le soglie sono i quantili di $T_n$ sotto $H_0$ che lasciano nella regione critica esattamente probabilità $\alpha$: per questo il livello del test è $\alpha$ (lo si verifica caso per caso nei test che seguono).
+
+## Test su una popolazione Normale
+
+Sia $X\sim N(\mu,\sigma^2)$ e $X_1,\dots,X_n$ un campione casuale. I test analizzati sono quelli sulla **media** $\mu$ (con $\sigma^2$ nota o incognita) e sulla **varianza** $\sigma^2$ (con $\mu$ nota o incognita).
+
+::: {.ricorda}
+Se $Z_n=\dfrac{\bar X_n-\mu_0}{\sigma/\sqrt n}$, poiché $\sigma/\sqrt n>0$ una disuguaglianza su $Z_n$ equivale a una su $\bar X_n$: $Z_n\ge z\iff\bar X_n\ge\mu_0+z\dfrac\sigma{\sqrt n}$ (e analogamente con $\le$). Il punto $z_\alpha$ è il quantile $1-\alpha$ della $N(0,1)$, cioè $P(Z\ge z_\alpha)=\alpha$; per la simmetria $P(Z\le-z_\alpha)=\alpha$.
+:::
+
+### Media con varianza $\sigma^2$ nota (test $Z$)
+
+Si considerano tre situazioni: $H_0$ e $H_1$ entrambe semplici; $H_0$ semplice e $H_1$ composta; $H_0$ e $H_1$ entrambe composte. Sotto $H_0$, per le assunzioni, $(\bar X_n\mid H_0)\sim N(\mu_0,\sigma^2/n)$.
+
+**$H_0:\mu=\mu_0$ contro $H_1:\mu=\mu_1>\mu_0$ (entrambe semplici).** La regione critica ha la forma $RC=\{\mathbf x:\bar x>c\}$ con $c$ fissato da
+$$\alpha=P(\bar X_n>c\mid H_0)=P\Big(\frac{\bar X_n-\mu_0}{\sigma/\sqrt n}>\frac{c-\mu_0}{\sigma/\sqrt n}\,\Big|\,H_0\Big)=P(Z>z\mid H_0).$$
+Quindi $z=z_\alpha$ e la regione critica è $RC(\alpha):Z_n>z_\alpha$, ovvero $\bar X_n\ge\mu_0+z_\alpha\frac\sigma{\sqrt n}$ (è la RCO dell'esempio di Neyman-Pearson).
+
+**$H_0:\mu=\mu_0$ contro $H_1:\mu=\mu_1<\mu_0$.** Con gli stessi passaggi, $RC=\{\bar x<c\}$ e $\alpha=P(Z<z)$, quindi $z=z_{1-\alpha}=-z_\alpha$:
+$$RC(\alpha):\ Z_n<-z_\alpha\iff\bar X_n\le\mu_0-z_\alpha\frac\sigma{\sqrt n}.$$
+
+**$H_0$ semplice, $H_1$ composta.** Poiché il valore di $\mu_1$ è irrilevante nella costruzione, le regioni trovate valgono per **tutte** le alternative semplici $\mu_1>\mu_0$ (rispettivamente $\mu_1<\mu_0$). Dunque, per $H_1:\mu>\mu_0$ e per $H_1:\mu<\mu_0$ le regioni sono le precedenti, e sono ottimali per il lemma di Neyman-Pearson.
+
+**Alternativa bidirezionale $H_1:\mu\neq\mu_0$.** Si usa ancora $\bar X_n$. La regione ha la forma $\{\bar x<\mu_0-c\}\cup\{\bar x>\mu_0+c\}$ con $c$ fissato da $\alpha=P(\text{rifiuto}\mid H_0)$. Sotto $H_0$, $Z_n\sim N(0,1)$ e, ripartendo $\alpha$ in parti uguali tra le due code,
+$$P(|Z_n|\ge z_{\alpha/2})=P(Z_n\le-z_{\alpha/2})+P(Z_n\ge z_{\alpha/2})=\frac\alpha2+\frac\alpha2=\alpha,$$
+quindi $RC(\alpha):|Z_n|\ge z_{\alpha/2}$, equivalente a $Z_n\le-z_{\alpha/2}$ oppure $Z_n\ge z_{\alpha/2}$, e in termini di $\bar X_n$ a $\bar X_n\le\mu_0-z_{\alpha/2}\frac\sigma{\sqrt n}$ oppure $\bar X_n\ge\mu_0+z_{\alpha/2}\frac\sigma{\sqrt n}$.
+
+| $H_1$ | $RC(\alpha)$ in termini di $Z_n$ | $RC(\alpha)$ in termini di $\bar X_n$ |
+|:--|:--|:--|
+| $\mu>\mu_0$ | $Z_n\ge z_\alpha$ | $\bar X_n\ge\mu_0+z_\alpha\dfrac\sigma{\sqrt n}$ |
+| $\mu<\mu_0$ | $Z_n\le-z_\alpha$ | $\bar X_n\le\mu_0-z_\alpha\dfrac\sigma{\sqrt n}$ |
+| $\mu\neq\mu_0$ | $\lvert Z_n\rvert\ge z_{\alpha/2}$ | $\bar X_n\le\mu_0-z_{\alpha/2}\dfrac\sigma{\sqrt n}$ oppure $\bar X_n\ge\mu_0+z_{\alpha/2}\dfrac\sigma{\sqrt n}$ |
+
+```{r l6-grafico-rc-normale, fig.cap="Regioni critiche del test $Z$ con $\\alpha=0.05$ (ricostruzione del grafico delle slide): l'area in rosso è $\\alpha$ (unilaterali) o $\\alpha/2$ per coda (bilaterale), l'area restante è la regione di accettazione, di probabilità $1-\\alpha$.", fig.height=5.6, out.width="65%"}
+alpha <- 0.05
+za  <- qnorm(1 - alpha)
+za2 <- qnorm(1 - alpha / 2)
+pannelli <- c("Test unilaterale destro (H1: mu > mu0)",
+              "Test unilaterale sinistro (H1: mu < mu0)",
+              "Test bilaterale (H1: mu != mu0)")
+
+x <- seq(-4, 4, length.out = 500)
+curva <- data.frame(x = x, y = dnorm(x))
+
+df_curva <- do.call(rbind, lapply(pannelli, function(p) transform(curva, test = p)))
+df_curva$test <- factor(df_curva$test, levels = pannelli)
+
+df_rc <- rbind(
+  transform(curva[curva$x >=  za,  ], test = pannelli[1], lato = "dx"),
+  transform(curva[curva$x <= -za,  ], test = pannelli[2], lato = "sx"),
+  transform(curva[curva$x >=  za2, ], test = pannelli[3], lato = "dx"),
+  transform(curva[curva$x <= -za2, ], test = pannelli[3], lato = "sx")
+)
+df_rc$test <- factor(df_rc$test, levels = pannelli)
+
+etich_math <- data.frame(
+  test  = factor(pannelli[c(1, 1, 2, 2, 3, 3, 3)], levels = pannelli),
+  x     = c(0, 2.7, 0, -2.7, 0, -2.9, 2.9),
+  y     = c(0.2, 0.1, 0.2, 0.1, 0.2, 0.1, 0.1),
+  testo = c("1 - alpha", "alpha", "1 - alpha", "alpha", "1 - alpha", "alpha/2", "alpha/2"))
+
+ggplot(df_curva, aes(x, y)) +
+  geom_ribbon(data = df_rc, aes(ymin = 0, ymax = y, group = interaction(test, lato)),
+              fill = col_rifiuto, alpha = 0.5) +
+  geom_line(colour = col_principale, linewidth = 1) +
+  geom_text(data = etich_math, aes(x, y, label = testo), parse = TRUE, inherit.aes = FALSE) +
+  scale_x_continuous(breaks = 0, labels = expression(mu[0])) +
+  facet_wrap(~test, ncol = 1) +
+  labs(x = NULL, y = NULL) +
+  theme(axis.text.y = element_blank())
+```
+
+**Ipotesi nulla composta.** Per $H_0:\mu\le\mu_0$ contro $H_1:\mu>\mu_0$ (e, simmetricamente, $H_0:\mu\ge\mu_0$ contro $H_1:\mu<\mu_0$) si usano le regioni critiche dei test con $H_0:\mu=\mu_0$.
+
+::: {.dimostrazione}
+Giustificazione (caso destro). Con $Z_n=\frac{\bar X_n-\mu_0}{\sigma/\sqrt n}$ calcolata con $\mu_0$ e media vera $\mu$, $Z_n=Z+\frac{(\mu-\mu_0)\sqrt n}\sigma$ con $Z\sim N(0,1)$, quindi
+$$P(Z_n\ge z_\alpha\mid\mu)=1-\Phi\Big(z_\alpha-\frac{(\mu-\mu_0)\sqrt n}\sigma\Big),$$
+che è **crescente in $\mu$**. Per ogni $\mu\le\mu_0$ la probabilità di rifiutare è quindi $\le\alpha$ e vale esattamente $\alpha$ nel punto di frontiera $\mu=\mu_0$: la situazione "peggiore" sotto $H_0$ è $\mu=\mu_0$, e controllare l'errore di I tipo lì lo controlla per tutta $H_0$. Il caso $H_0:\mu\ge\mu_0$ è speculare.
+:::
+
+### Media con varianza $\sigma^2$ incognita (test $t$ di Student)
+
+Si sostituisce $\sigma$ con $S_n$. Dalla Lezione 2, $\frac{\sqrt n(\bar X_n-\mu)}{S_n}\sim t_{n-1}$, quindi sotto $H_0:\mu=\mu_0$
+$$T_n=\frac{\sqrt n(\bar X_n-\mu_0)}{S_n}\sim t_{n-1}.$$
+Con $t_{\alpha,n-1}$ il quantile $1-\alpha$ della $t_{n-1}$ (e $t_{1-\alpha,n-1}=-t_{\alpha,n-1}$ per la simmetria):
+
+| $H_1$ | $RC(\alpha)$ in termini di $T_n$ | $RC(\alpha)$ in termini di $\bar X_n$ |
+|:--|:--|:--|
+| $\mu>\mu_0$ | $T_n\ge t_{\alpha,n-1}$ | $\bar X_n\ge\mu_0+t_{\alpha,n-1}\dfrac{S_n}{\sqrt n}$ |
+| $\mu<\mu_0$ | $T_n\le-t_{\alpha,n-1}$ | $\bar X_n\le\mu_0-t_{\alpha,n-1}\dfrac{S_n}{\sqrt n}$ |
+| $\mu\neq\mu_0$ | $\lvert T_n\rvert\ge t_{\alpha/2,n-1}$ | $\bar X_n\le\mu_0-t_{\alpha/2,n-1}\dfrac{S_n}{\sqrt n}$ oppure $\bar X_n\ge\mu_0+t_{\alpha/2,n-1}\dfrac{S_n}{\sqrt n}$ |
+
+Il livello è $\alpha$ con lo stesso argomento del test $Z$, perché la $t$ è simmetrica attorno a 0. Le forme in termini di $\bar X_n$ seguono moltiplicando per $S_n/\sqrt n>0$.
+
+### Varianza $\sigma^2$ (test $\chi^2$)
+
+Si verifica $H_0:\sigma^2=\sigma_0^2$ contro $H_1:\sigma^2>\sigma_0^2$, $\sigma^2<\sigma_0^2$ oppure $\sigma^2\neq\sigma_0^2$. La statistica dipende dal fatto che la media sia nota o incognita.
+
+**Caso 1: media $\mu=\mu_0$ nota.** La statistica è
+$$\chi^2_n=\frac{\sum_{i=1}^n(X_i-\mu_0)^2}{\sigma_0^2}\sim\chi^2_n\quad(n\text{ gradi di libertà}).$$
+Sotto $H_0$ ogni $\frac{X_i-\mu_0}{\sigma_0}$ è una $N(0,1)$ e le $n$ v.c. sono indipendenti: la somma dei loro quadrati è per definizione una $\chi^2_n$ (corollario della Lezione 2).
+
+**Caso 2: media $\mu$ incognita.** Si usa la varianza campionaria corretta $S_n^2$. Dalla Lezione 2, $\frac{S_n^2}{\sigma^2/(n-1)}\sim\chi^2_{n-1}$, quindi
+$$\chi^2_{n-1}=\frac{S_n^2}{\sigma_0^2/(n-1)}=\frac{(n-1)S_n^2}{\sigma_0^2}\sim\chi^2_{n-1}\quad(n-1\text{ gradi di libertà}).$$
+Il grado di libertà in meno è il prezzo della stima di $\mu$ con $\bar X_n$: dall'identità $\sum_i(X_i-\mu)^2=\sum_i(X_i-\bar X_n)^2+n(\bar X_n-\mu)^2$ (Lezione 2), la parte $n(\bar X_n-\mu)^2/\sigma^2$ è una $\chi^2_1$ che viene sottratta.
+
+Con $\chi^2_{\alpha,\nu}$ il quantile $1-\alpha$ della $\chi^2_\nu$, le regioni critiche sono (con $\nu=n$ per $\mu$ nota e $\nu=n-1$ per $\mu$ incognita):
+
+| $H_1$ | $RC(\alpha)$ sulla statistica | In termini dei dati, $\mu$ nota | In termini dei dati, $\mu$ incognita |
+|:--|:--|:--|:--|
+| $\sigma^2>\sigma_0^2$ | $\chi^2\ge\chi^2_{\alpha,\nu}$ | $\sum(x_i-\mu_0)^2\ge\sigma_0^2\chi^2_{\alpha,n}$ | $s_n^2\ge\dfrac{\sigma_0^2}{n-1}\chi^2_{\alpha,n-1}$ |
+| $\sigma^2<\sigma_0^2$ | $\chi^2\le\chi^2_{1-\alpha,\nu}$ | $\sum(x_i-\mu_0)^2\le\sigma_0^2\chi^2_{1-\alpha,n}$ | $s_n^2\le\dfrac{\sigma_0^2}{n-1}\chi^2_{1-\alpha,n-1}$ |
+| $\sigma^2\neq\sigma_0^2$ | $\chi^2\le\chi^2_{1-\alpha/2,\nu}$ oppure $\chi^2\ge\chi^2_{\alpha/2,\nu}$ | $\sum(x_i-\mu_0)^2\le\sigma_0^2\chi^2_{1-\alpha/2,n}$ oppure $\ge\sigma_0^2\chi^2_{\alpha/2,n}$ | $s_n^2\le\frac{\sigma_0^2}{n-1}\chi^2_{1-\alpha/2,n-1}$ oppure $\ge\frac{\sigma_0^2}{n-1}\chi^2_{\alpha/2,n-1}$ |
+
+Le forme sui dati seguono moltiplicando la disuguaglianza sulla statistica per la costante positiva $\sigma_0^2$ (per $\mu$ nota) o per $\sigma_0^2/(n-1)$ (per $\mu$ incognita). **Livello**: nel destro l'area a destra di $\chi^2_{\alpha,\nu}$ è $\alpha$; nel sinistro l'area a sinistra di $\chi^2_{1-\alpha,\nu}$ è $1-(1-\alpha)=\alpha$; nel bilaterale le due code valgono $\frac\alpha2+\frac\alpha2=\alpha$. Poiché la $\chi^2$ **non** è simmetrica, le due soglie del bilaterale non sono opposte.
+
+```{r l6-grafico-rc-chi2, fig.cap="Regioni critiche del test $\\chi^2$ con 9 gradi di libertà e $\\alpha=0.05$ (ricostruzione del grafico delle slide): la distribuzione è asimmetrica e i quantili sono fissati sulle code.", fig.height=5.6, out.width="65%"}
+gl <- 9
+pann_c <- c("Test unilaterale destro (H1: sigma2 > sigma0^2)",
+            "Test unilaterale sinistro (H1: sigma2 < sigma0^2)",
+            "Test bilaterale (H1: sigma2 != sigma0^2)")
+
+xc <- seq(0, 30, length.out = 600)
+curva_c <- data.frame(x = xc, y = dchisq(xc, gl))
+
+c_dx  <- qchisq(1 - alpha,     gl)
+c_sx  <- qchisq(alpha,         gl)
+c_dx2 <- qchisq(1 - alpha / 2, gl)
+c_sx2 <- qchisq(alpha / 2,     gl)
+
+df_curva_c <- do.call(rbind, lapply(pann_c, function(p) transform(curva_c, test = p)))
+df_curva_c$test <- factor(df_curva_c$test, levels = pann_c)
+
+df_rc_c <- rbind(
+  transform(curva_c[curva_c$x >= c_dx,  ], test = pann_c[1], lato = "dx"),
+  transform(curva_c[curva_c$x <= c_sx,  ], test = pann_c[2], lato = "sx"),
+  transform(curva_c[curva_c$x >= c_dx2, ], test = pann_c[3], lato = "dx"),
+  transform(curva_c[curva_c$x <= c_sx2, ], test = pann_c[3], lato = "sx")
+)
+df_rc_c$test <- factor(df_rc_c$test, levels = pann_c)
+
+etich_c <- data.frame(
+  test  = factor(pann_c[c(1, 1, 2, 2, 3, 3, 3)], levels = pann_c),
+  x     = c(8, 18, 8, 3.3, 8, 3.3, 20),
+  y     = c(0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05),
+  testo = c("1 - alpha", "alpha", "1 - alpha", "alpha", "1 - alpha", "alpha/2", "alpha/2"))
+
+ggplot(df_curva_c, aes(x, y)) +
+  geom_ribbon(data = df_rc_c, aes(ymin = 0, ymax = y, group = interaction(test, lato)),
+              fill = col_secondaria, alpha = 0.6) +
+  geom_line(colour = col_principale, linewidth = 1) +
+  geom_text(data = etich_c, aes(x, y, label = testo), parse = TRUE, inherit.aes = FALSE) +
+  facet_wrap(~test, ncol = 1) +
+  labs(x = expression(chi^2), y = NULL) +
+  theme(axis.text.y = element_blank())
+```
+
+::: {.esempio}
+**Un esempio con media nota (mio, non nelle slide).** $X\sim N(\mu_0,\sigma^2)$ con $\mu_0$ nota; su $n=10$ osservazioni $\sum_i(x_i-\mu_0)^2=140$. Si verifica $H_0:\sigma^2=9$ contro $H_1:\sigma^2>9$ con $\alpha=0.05$.
+:::
+
+La statistica è $\chi^2_{10}=\frac{140}{9}=15.56$, da confrontare con $\chi^2_{0.05,10}=18.31$ (con **10** gradi di libertà, perché $\mu$ è nota). Poiché $15.56<18.31$ **non si rifiuta** $H_0$ (p-value $=P(\chi^2_{10}\ge15.56)\simeq0.113$).
+
+```{r l6-varianza-media-nota}
+chi_obs <- 140 / 9
+c(chi2 = chi_obs, critico = qchisq(0.95, 10), p_value = 1 - pchisq(chi_obs, 10))
+```
+
+### Test su due popolazioni Normali
+
+#### Differenza tra medie, varianze note
+
+Siano $X\sim N(\mu_X,\sigma_X^2)$ e $Y\sim N(\mu_Y,\sigma_Y^2)$ indipendenti, con $\sigma_X^2$ e $\sigma_Y^2$ note, e campioni indipendenti $(X_1,\dots,X_m)$ e $(Y_1,\dots,Y_n)$. Si verifica $H_0:\mu_X=\mu_Y$.
+
+La differenza $\bar X_m-\bar Y_n$ è combinazione lineare di normali indipendenti, quindi normale; per linearità $E(\bar X_m-\bar Y_n)=\mu_X-\mu_Y$ e, per l'indipendenza dei campioni,
+$$\operatorname{Var}(\bar X_m-\bar Y_n)=\frac{\sigma_X^2}m+\frac{\sigma_Y^2}n.$$
+Sotto $H_0$ la media della differenza è $0$, quindi
+$$Z_{m,n}=\frac{\bar X_m-\bar Y_n}{\sqrt{\sigma_X^2/m+\sigma_Y^2/n}}\sim N(0,1),$$
+con regioni critiche $Z_{m,n}\ge z_\alpha$ (contro $\mu_X>\mu_Y$), $Z_{m,n}\le-z_\alpha$ (contro $\mu_X<\mu_Y$), $|Z_{m,n}|\ge z_{\alpha/2}$ (contro $\mu_X\neq\mu_Y$), con la stessa verifica del livello del test $Z$.
+
+#### Differenza tra medie, varianze incognite ma uguali
+
+Con $\sigma_X^2=\sigma_Y^2=\sigma^2$ incognita, la v.c. $D=\bar X_m-\bar Y_n\sim N\big(\mu_X-\mu_Y,\ \sigma^2(\frac1m+\frac1n)\big)$ dà
+$$Z=\frac{D-(\mu_X-\mu_Y)}{\sigma\sqrt{\frac1m+\frac1n}}\sim N(0,1).$$
+Uno stimatore non distorto della varianza comune è la varianza *congiunta* (*pooled*)
+$$S_p^2=\frac{(m-1)S_X^2+(n-1)S_Y^2}{m+n-2},$$
+media pesata delle due varianze corrette, per cui $E(S_p^2)=\frac{(m-1)\sigma^2+(n-1)\sigma^2}{m+n-2}=\sigma^2$.
+
+::: {.teorema}
+Sotto $H_0:\mu_X=\mu_Y$,
+$$T_{m,n}=\frac{\bar X_m-\bar Y_n}{S_p\sqrt{\frac1m+\frac1n}}=\sqrt{\frac{mn(m+n-2)}{m+n}}\;\frac{\bar X_m-\bar Y_n}{\sqrt{(m-1)S_X^2+(n-1)S_Y^2}}\sim t_{m+n-2}.$$
+:::
+
+::: {.dimostrazione}
+**Le due scritture coincidono.** $S_p\sqrt{\frac1m+\frac1n}=S_p\sqrt{\frac{m+n}{mn}}$, e $S_p=\sqrt{\frac{(m-1)S_X^2+(n-1)S_Y^2}{m+n-2}}$. Quindi
+$$\frac1{S_p\sqrt{\frac{m+n}{mn}}}=\sqrt{\frac{mn}{m+n}}\cdot\sqrt{\frac{m+n-2}{(m-1)S_X^2+(n-1)S_Y^2}}=\sqrt{\frac{mn(m+n-2)}{m+n}}\,\frac1{\sqrt{(m-1)S_X^2+(n-1)S_Y^2}}.$$
+
+**Distribuzione.** Sotto $H_0$ si ha $U=\frac{\bar X_m-\bar Y_n}{\sigma\sqrt{\frac1m+\frac1n}}\sim N(0,1)$. Inoltre $V=\frac{(m-1)S_X^2}{\sigma^2}+\frac{(n-1)S_Y^2}{\sigma^2}$ è somma di una $\chi^2_{m-1}$ e di una $\chi^2_{n-1}$ indipendenti (Lezione 2); moltiplicando le funzioni generatrici dei momenti, $(1-2t)^{-(m-1)/2}(1-2t)^{-(n-1)/2}=(1-2t)^{-(m+n-2)/2}$, quindi $V\sim\chi^2_{m+n-2}$. $U$ dipende dalle medie e $V$ dalle varianze campionarie: sono indipendenti (indipendenza di media e varianza campionaria, Lezione 2, e dei due campioni). Poiché $V/(m+n-2)=S_p^2/\sigma^2$,
+$$\frac{U}{\sqrt{V/(m+n-2)}}=\frac{\bar X_m-\bar Y_n}{\sigma\sqrt{\frac1m+\frac1n}}\cdot\frac\sigma{S_p}=T_{m,n}\sim t_{m+n-2}.$$
+:::
+
+Regioni critiche: $T_{m,n}\ge t_{\alpha,m+n-2}$ (contro $\mu_X>\mu_Y$), $T_{m,n}\le-t_{\alpha,m+n-2}$ (contro $\mu_X<\mu_Y$), $|T_{m,n}|\ge t_{\alpha/2,m+n-2}$ (contro $\mu_X\neq\mu_Y$).
+
+#### Confronto tra varianze (test $F$ di Fisher)
+
+Con $X\sim N(\mu_X,\sigma_X^2)$ e $Y\sim N(\mu_Y,\sigma_Y^2)$ indipendenti, campioni $(X_1,\dots,X_m)$ e $(Y_1,\dots,Y_n)$ e varianze campionarie $S_x^2$, $S_y^2$, si verifica $H_0:\sigma_X^2=\sigma_Y^2$. Dalla Lezione 2, $\frac{S_x^2/\sigma_X^2}{S_y^2/\sigma_Y^2}\sim F_{m-1,n-1}$; sotto $H_0$ le due varianze si semplificano:
+$$F_{m,n}=\frac{S_x^2}{S_y^2}\sim F_{m-1,\,n-1}.$$
+Con $F_{\alpha,m-1;n-1}$ il quantile $1-\alpha$ della $F_{m-1,n-1}$: contro $H_1:\sigma_X^2>\sigma_Y^2$ si rifiuta se $F_{m,n}\ge F_{\alpha,m-1;n-1}$; contro $H_1:\sigma_X^2<\sigma_Y^2$ se $F_{m,n}\le F_{1-\alpha,m-1;n-1}$; contro $H_1:\sigma_X^2\neq\sigma_Y^2$ se $F_{m,n}\le F_{1-\alpha/2,m-1;n-1}$ oppure $F_{m,n}\ge F_{\alpha/2,m-1;n-1}$ (le aree delle code sommano a $\alpha$, come per la $\chi^2$).
+
+#### Confronto tra medie, dati appaiati
+
+Sia $(X,Y)$ una popolazione doppia normale $N(\mu_X,\mu_Y,\sigma_X^2,\sigma_Y^2,\sigma_{XY})$: un solo campione di dimensione $n$ su cui si rilevano due caratteristiche, non indipendenti (ad esempio prima placebo e poi farmaco sulle stesse unità). Dal campione $((X_1,Y_1),\dots,(X_n,Y_n))$ si calcolano medie $\bar X_n,\bar Y_n$, varianze $S_X^2,S_Y^2$ e covarianza campionaria $S_{XY}=\frac1{n-1}\sum_i(X_i-\bar X_n)(Y_i-\bar Y_n)$. Si verifica $H_0:\mu_X=\mu_Y$.
+
+Si lavora sulle differenze $D_i=X_i-Y_i$, con $\bar D=\bar X_n-\bar Y_n$ (linearità). Per la varianza campionaria delle differenze:
+
+::: {.teorema}
+$$S_D^2=S_X^2+S_Y^2-2S_{XY}.$$
+:::
+
+::: {.dimostrazione}
+$D_i-\bar D=(X_i-\bar X_n)-(Y_i-\bar Y_n)$. Elevando al quadrato, sommando e dividendo per $n-1$,
+$$S_D^2=\frac1{n-1}\sum_i\big[(X_i-\bar X_n)-(Y_i-\bar Y_n)\big]^2=S_X^2+S_Y^2-2S_{XY}.$$
+:::
+
+Se $(X,Y)$ è normale bivariata, ogni $D_i$ è normale (trasformazione lineare di una normale multivariata, Lezione 1) e le $D_i$ sono i.i.d.; sotto $H_0$, $\mu_D=\mu_X-\mu_Y=0$ e il test è il test $t$ sulla media delle differenze:
+$$T_{n-1}=\frac{\bar X_n-\bar Y_n}{\sqrt{(S_X^2+S_Y^2-2S_{XY})/n}}=\frac{\bar D}{S_D/\sqrt n}\sim t_{n-1}.$$
+Si rifiuta $H_0$ se $T_{n-1}\ge t_{\alpha,n-1}$ (contro $\mu_X>\mu_Y$), $T_{n-1}\le-t_{\alpha,n-1}$ (contro $\mu_X<\mu_Y$), $|T_{n-1}|\ge t_{\alpha/2,n-1}$ (contro $\mu_X\neq\mu_Y$).
+
+## Test sulle frequenze
+
+### Frequenza di un attributo
+
+Sia $X\sim\text{Ber}(\theta)$, con $\theta$ la probabilità del "successo" $E$. Si verifica $H_0:\theta=\theta_0$ (ad esempio contro $H_1:\theta\neq\theta_0$) con la frequenza relativa $F_n=\frac1n\sum_iX_i$, frazione di unità del campione che possiedono $E$. Per il teorema del limite centrale (Lezione 2), $F_n\stackrel A\sim N\big(\theta,\frac{\theta(1-\theta)}n\big)$. Sotto $H_0$ la varianza è **completamente nota**, perché $\theta_0$ è specificato:
+$$Z_n=\frac{F_n-\theta_0}{\sqrt{\theta_0(1-\theta_0)/n}}\xrightarrow{d}N(0,1).$$
+A differenza dell'intervallo di confidenza (Lezione 5), qui non si sostituisce $\theta$ con la stima. Le regioni critiche sono $Z_n\ge z_\alpha$ (contro $\theta>\theta_0$), $Z_n\le-z_\alpha$ (contro $\theta<\theta_0$), $|Z_n|\ge z_{\alpha/2}$ (contro $\theta\neq\theta_0$), e in termini di $F_n$, moltiplicando per $\sqrt{\theta_0(1-\theta_0)/n}>0$:
+$$F_n\ge\theta_0+z_\alpha\sqrt{\tfrac{\theta_0(1-\theta_0)}n},\qquad F_n\le\theta_0-z_\alpha\sqrt{\tfrac{\theta_0(1-\theta_0)}n},\qquad F_n\le\theta_0-z_{\alpha/2}\sqrt{\tfrac{\theta_0(1-\theta_0)}n}\ \text{ oppure }\ F_n\ge\theta_0+z_{\alpha/2}\sqrt{\tfrac{\theta_0(1-\theta_0)}n}.$$
+
+### Confronto tra proporzioni
+
+Siano $X\sim\text{Ber}(\theta_1)$ e $Y\sim\text{Ber}(\theta_2)$ indipendenti, con campioni $(X_1,\dots,X_n)$ e $(Y_1,\dots,Y_m)$ (in questa sezione, come nelle slide, $n$ è la numerosità di $X$ e $m$ quella di $Y$) e frequenze relative $F_n$ e $F_m$. Si verifica $H_0:\theta_1=\theta_2$ contro $H_1:\theta_1\neq\theta_2$ (o unilaterali).
+
+Se $H_0$ è vera, $\theta_1=\theta_2=\theta$ e $F_n\stackrel A\sim N(\theta,\frac{\theta(1-\theta)}n)$, $F_m\stackrel A\sim N(\theta,\frac{\theta(1-\theta)}m)$, indipendenti. Quindi $E(F_n-F_m)=0$ e
+$$\operatorname{Var}(F_n-F_m)=\theta(1-\theta)\Big(\frac1n+\frac1m\Big).$$
+Il parametro comune $\theta$ è incognito e si stima unendo i due campioni in un unico campione bernoulliano di $n+m$ unità.
+
+::: {.dimostrazione}
+Lo stimatore di massima verosimiglianza di una proporzione bernoulliana è la frequenza relativa nel campione (Lezione 4). Nel campione unito i successi sono $nF_n+mF_m$ su $n+m$ prove, quindi
+$$\hat F=\frac{nF_n+mF_m}{n+m}.$$
+:::
+
+Sostituendo $\hat F$ a $\theta$ nella varianza (e standardizzando) si ottiene la statistica
+$$Z_{n,m}=\frac{F_n-F_m}{\sqrt{\hat F(1-\hat F)\big(\frac1n+\frac1m\big)}}\xrightarrow{d}N(0,1)\quad\text{sotto }H_0.$$
+Si rifiuta $H_0$ se $Z_{n,m}\ge z_\alpha$ (contro $\theta_1>\theta_2$), $Z_{n,m}\le-z_\alpha$ (contro $\theta_1<\theta_2$), $|Z_{n,m}|\ge z_{\alpha/2}$ (contro $\theta_1\neq\theta_2$).
+
+::: {.esempio}
+**Un esempio sul confronto tra proporzioni (mio, non nelle slide).** Su $n=200$ unità del gruppo $X$ la frequenza è $F_n=0.55$; su $m=150$ unità del gruppo $Y$ è $F_m=0.46$. Si verifica $H_0:\theta_1=\theta_2$ contro $H_1:\theta_1\neq\theta_2$ con $\alpha=0.05$.
+:::
+
+$\hat F=\frac{200\cdot0.55+150\cdot0.46}{350}=\frac{179}{350}=0.5114$, errore standard $\sqrt{0.5114\cdot0.4886\cdot\big(\frac1{200}+\frac1{150}\big)}=0.0540$ e
+$$Z_{n,m}=\frac{0.55-0.46}{0.0540}=1.67.$$
+Poiché $|1.67|<z_{0.025}=1.96$, **non si rifiuta** $H_0$ (p-value bilaterale $\simeq0.096$): la differenza osservata di 9 punti percentuali è compatibile con la variabilità campionaria.
+
+```{r l6-due-proporzioni}
+n <- 200; m <- 150; fx <- 0.55; fy <- 0.46
+fh <- (n * fx + m * fy) / (n + m)                     # stimatore combinato
+z  <- (fx - fy) / sqrt(fh * (1 - fh) * (1 / n + 1 / m))
+c(F_hat = fh, z = z, critico = qnorm(0.975), p_value = 2 * (1 - pnorm(abs(z))))
+```
+
+## Test di significatività: il p-value (impostazione di Fisher)
+
+Un'impostazione diversa dal lemma di Neyman-Pearson è quella dei **test di significatività** (*pure significance tests*, impostazione di Fisher). Si sostiene che $H_0$ sia vera, si esamina il campione e si ritiene valida $H_0$ finché non emerge una "contraddizione probabilistica": un campione talmente improbabile sotto $H_0$ che, tra l'ammettere che si sia verificato un evento molto raro e il rifiutare $H_0$, si preferisce rifiutare $H_0$.
+
+::: {.definizione}
+**p-value.** È la probabilità, calcolata quando $H_0$ è vera, di osservare un valore della statistica test **uguale o più estremo** di quello calcolato sul campione. In un test con alternativa unidirezionale destra, con $t=t(x_1,\dots,x_n)$ il valore osservato,
+$$p=P(T_n\ge t\mid H_0).$$
+Per l'alternativa sinistra $p=P(T_n\le t\mid H_0)$; per quella bilaterale, con statistica simmetrica, $p=P(|T_n|\ge|t|\mid H_0)=2[1-F(|t|)]$ con $F$ la ripartizione di $T_n$ sotto $H_0$.
+:::
+
+Più il p-value è piccolo, maggiore è l'incompatibilità dei dati con $H_0$: si rifiuta $H_0$ quando il p-value è molto basso (se $H_0$ fosse vera si sarebbe verificato un evento molto improbabile). Secondo Fisher non è necessario, ma si consiglia di scegliere prima il livello $\alpha$, che serve come discrimine: il risultato è **significativo** se $p<\alpha$ e **non significativo** altrimenti.
+
+**Regola**: se $p\ge\alpha$, $H_0$ non è rifiutata; se $p<\alpha$, $H_0$ è rifiutata. Il p-value è anche detto **livello di significatività osservato**: coincide con il più piccolo livello di significatività al quale $H_0$ è rifiutata.
+
+::: {.teorema}
+La regola del p-value coincide con quella della regione critica, e $p=\inf\{\alpha:\ H_0\text{ è rifiutata al livello }\alpha\}$.
+:::
+
+::: {.dimostrazione}
+Caso destro con $T_n$ continua. La funzione $g(t)=P(T_n\ge t\mid H_0)$ è **non crescente** in $t$ e, per definizione di $c_\alpha$, $g(c_\alpha)=\alpha$, con $c_\alpha$ decrescente in $\alpha$ (soglia più bassa per $\alpha$ più alto). Il p-value è $p=g(t_{obs})$. Se $t_{obs}\ge c_\alpha$, allora $g(t_{obs})\le g(c_\alpha)=\alpha$, cioè $p\le\alpha$; viceversa $p\le\alpha$ implica $t_{obs}\ge c_\alpha$ (con $g$ strettamente decrescente). Quindi $H_0$ è rifiutata al livello $\alpha$ esattamente quando $\alpha\ge p$, e il più piccolo $\alpha$ con rifiuto è $p$. Il caso sinistro è simmetrico; nel bilaterale, per una statistica simmetrica, $|t_{obs}|\ge c_{1-\alpha/2}$ equivale a $2[1-F(|t_{obs}|)]\le2[1-F(c_{1-\alpha/2})]=\alpha$.
+:::
+
+::: {.attenzione}
+Il p-value **non** è la probabilità che l'ipotesi nulla sia vera: è la probabilità di dati così estremi *se $H_0$ è vera*. Inoltre **non può fornire evidenza a favore di $H_0$**: un p-value alto dice solo che i dati non contraddicono $H_0$.
+:::
+
+Una convenzione comune per descrivere l'evidenza (non riportata nelle slide, ma usata nella sintesi di NotebookLM): $p<0.01$ risultato altamente significativo; $0.01\le p<0.05$ significativo; $p\ge0.05$ non significativo.
+
+```{r l6-grafico-pvalue, fig.cap="Il p-value per $H_0:\\mu\\ge\\mu_0$ contro $H_1:\\mu<\\mu_0$ (ricostruzione dei grafici delle slide). In grigio la regione critica di area $\\alpha=0.05$; la crocetta è il valore osservato e l'area alla sua sinistra è il p-value: rosso se $p<\\alpha$ (rifiuto), verde se $p\\ge\\alpha$ (non rifiuto).", fig.height=3.4, out.width="95%"}
+x     <- seq(-4, 4, length.out = 500)
+casi  <- c("Rifiuto l'ipotesi nulla (p < alpha)", "Non rifiuto l'ipotesi nulla (p >= alpha)")
+tobs  <- c(-2.2, -1.0)
+za    <- qnorm(0.05)
+
+curva <- do.call(rbind, lapply(1:2, function(i)
+  data.frame(x = x, y = dnorm(x), caso = casi[i], tobs = tobs[i])))
+curva$caso <- factor(curva$caso, levels = casi)
+
+rc    <- subset(curva, x <= za)       # regione critica (area alpha)
+pval  <- subset(curva, x <= tobs)     # area a sinistra di t_obs = p-value
+punti <- data.frame(caso = factor(casi, levels = casi), x = tobs, y = 0)
+
+ggplot(curva, aes(x, y)) +
+  geom_ribbon(data = rc,   aes(ymin = 0, ymax = y), fill = "grey70") +
+  geom_ribbon(data = pval, aes(ymin = 0, ymax = y, fill = caso),
+              alpha = 0.6, show.legend = FALSE) +
+  scale_fill_manual(values = c(col_rifiuto, "#2f855a")) +
+  geom_line(colour = col_principale, linewidth = 1) +
+  geom_vline(xintercept = za, linetype = "dashed") +
+  geom_point(data = punti, shape = 4, size = 4, stroke = 1.2) +
+  scale_x_continuous(breaks = 0, labels = expression(mu[0])) +
+  facet_wrap(~caso) +
+  labs(x = NULL, y = NULL) +
+  theme(axis.text.y = element_blank())
+```
+
+## Intervalli di confidenza e test delle ipotesi
+
+Il legame tra test e intervalli di confidenza si dimostra formalmente in generale (Rohatgi, 1976); qui lo si vede nel caso del test bidirezionale per la media $\theta$ di una Normale con varianza nota: $H_0:\theta=\theta_0$ contro $H_1:\theta\neq\theta_0$.
+
+::: {.teorema}
+**Dualità.** $H_0:\theta=\theta_0$ non viene rifiutata al livello $\alpha$ se e solo se $\theta_0$ cade nell'intervallo di confidenza di livello $1-\alpha$ calcolato sullo stesso campione.
+:::
+
+::: {.dimostrazione}
+Supponiamo che il campione cada nella zona di accettazione:
+$$\theta_0-z_{\alpha/2}\frac\sigma{\sqrt n}\le\bar x_n\le\theta_0+z_{\alpha/2}\frac\sigma{\sqrt n}.$$
+Nell'ottica del test ciò implica il non rifiuto di $H_0$. Si guarda ora il problema dall'altro lato: avendo osservato $\bar x_n$ (fissato), per quali $\theta_0$ l'ipotesi continua a non essere rifiutata? Si risolve la doppia disuguaglianza rispetto a $\theta_0$, isolandolo in ciascuna delle due condizioni:
+
+- $\theta_0-z_{\alpha/2}\frac\sigma{\sqrt n}\le\bar x_n\iff\theta_0\le\bar x_n+z_{\alpha/2}\frac\sigma{\sqrt n}$;
+- $\bar x_n\le\theta_0+z_{\alpha/2}\frac\sigma{\sqrt n}\iff\theta_0\ge\bar x_n-z_{\alpha/2}\frac\sigma{\sqrt n}$.
+
+Insieme, le due condizioni sono
+$$\bar x_n-z_{\alpha/2}\frac\sigma{\sqrt n}\le\theta_0\le\bar x_n+z_{\alpha/2}\frac\sigma{\sqrt n},$$
+che è l'intervallo di confidenza $IC_{1-\alpha}(\theta)$ della Lezione 5. Quindi, fissato il campione, $H_0:\theta=\theta_0$ non è rifiutata se e solo se $\theta_0\in IC_{1-\alpha}(\theta)$.
+
+Lo stesso procedimento vale con qualsiasi pivot, perché la statistica test è il pivot calcolato in $\theta=\theta_0$. Per la media normale con $\sigma^2$ incognita, ad esempio, $|T_n|<t_{\alpha/2,n-1}$ equivale a $\bar x-t_{\alpha/2,n-1}\frac s{\sqrt n}<\mu_0<\bar x+t_{\alpha/2,n-1}\frac s{\sqrt n}$.
+:::
+
+## Esercizi (file E2)
+
+::: {.nota}
+Gli esercizi sono quelli del file E2 della versione precedente della lezione. Il materiale 2024 (slide) non contiene esercizi numerici.
+:::
+
+### Esercizio 1: test sulla media con p-value ($n=200$)
+
+::: {.esempio}
+**Traccia.** Da $N(\mu,\sigma^2)$ si osserva, su $n=200$, $\bar x_n=24$ e $s_n^2=40$. Verificare $H_0:\mu=25$ contro $H_1:\mu\neq25$ con il p-value.
+:::
+
+Statistica test:
+$$t_{obs}=\frac{24-25}{\sqrt{40/200}}=\frac{-1}{\sqrt{0.2}}=-2.236.$$
+Con $n=200$ la $t_{199}$ è ben approssimata dalla normale, quindi (test bilaterale)
+$$p=P(|T|>2.236)\simeq2[1-\Phi(2.236)]=2(1-0.9873)=0.0254.$$
+Essendo $p\simeq0.025<\alpha=0.05$, **si rifiuta** $H_0$ al livello del $5\%$ (evidenza significativa, non altamente significativa perché $p>0.01$).
+
+### Esercizio 2: grande campione ($n=1000$)
+
+::: {.esempio}
+**Traccia.** Su $n=1000$ si osserva $\bar x_n=11.2$ e $s_n^2=8$. Verificare $H_0:\mu=10$ contro $H_1:\mu\neq10$ con il p-value.
+:::
+
+$$t_{obs}=\frac{11.2-10}{\sqrt{8/1000}}=\frac{1.2}{0.0894}=13.42,\qquad p=2[1-\Phi(13.42)]\simeq0.$$
+Il p-value è praticamente nullo, quindi si rifiuta $H_0$ per **qualsiasi** livello $\alpha$ ragionevole (evidenza fortissima).
+
+### Esercizio 3: varianza dello zucchero nei succhi di frutta
+
+::: {.esempio}
+**Traccia.** $X\sim N(\mu,\sigma^2)$ è il contenuto di zucchero. Testare $H_0:\sigma^2=18$ contro $H_1:\sigma^2\neq18$ con $\alpha=0.05$, sapendo che su $n=10$ succhi $s_n^2=23.04$. Costruire anche l'IC al $95\%$ per $\sigma^2$.
+:::
+
+La media è incognita: si usa il caso 2, con $n-1=9$ gradi di libertà. Statistica sotto $H_0$:
+$$\chi^2_{obs}=\frac{(n-1)s_n^2}{\sigma_0^2}=\frac{9\cdot23.04}{18}=11.52.$$
+Il test è bilaterale: $\chi^2_{0.975,9}=2.7004$ (quantile inferiore) e $\chi^2_{0.025,9}=19.023$ (quantile superiore). La regione di non rifiuto è $[2.7004,\ 19.023]$, che contiene $11.52$: **non si rifiuta** $H_0$ al $5\%$.
+
+Intervallo di confidenza (Lezione 5):
+$$IC_{0.95}(\sigma^2)=\Big[\frac{9\cdot23.04}{19.023},\ \frac{9\cdot23.04}{2.7004}\Big]=\Big[\frac{207.36}{19.023},\ \frac{207.36}{2.7004}\Big]\simeq[10.90,\ 76.79].$$
+Coerente con il test: $\sigma_0^2=18$ è dentro l'intervallo (dualità). L'intervallo molto largo mostra quanto poco informativo sia un campione di soli 10 succhi.
+
+```{r l6-verifica-esercizi}
+# Esercizio 1 e 2: p-value con la t esatta e con l'approssimazione normale
+t1 <- -1 / sqrt(40 / 200)
+c(t1 = t1, p_t = 2 * pt(-abs(t1), 199), p_normale = 2 * (1 - pnorm(abs(t1))))
+t2 <- 1.2 / sqrt(8 / 1000)
+c(t2 = t2, p_t = 2 * pt(-abs(t2), 999))
+
+# Esercizio 3: quantili, statistica e intervallo di confidenza
+chi_obs <- 9 * 23.04 / 18
+q <- qchisq(c(0.025, 0.975), 9)               # 2.7004 e 19.023
+c(chi_obs = chi_obs, q_inf = q[1], q_sup = q[2])
+9 * 23.04 / rev(q)                             # IC al 95% per sigma^2
+```
+
+## Riepilogo
+
+- Un **test** confronta $H_0$ (status quo, semplice o composta) con $H_1$. Errore di I tipo $\alpha$ (rifiutare $H_0$ vera), di II tipo $\beta$ (non rifiutare $H_0$ falsa), potenza $\gamma=1-\beta$ (funzione potenza $\gamma(\theta)=P(\mathbf X\in C_0\mid\theta)$ se $H_1$ è composta). A $n$ fissato $\alpha$ e $\beta$ variano in senso opposto: si fissa $\alpha$ e si minimizza $\beta$ (RCO).
+- **Neyman-Pearson**: per ipotesi semplici la RCO è $L(\theta_1)/L(\theta_0)\ge c$; per la media normale dà $\bar X_n\ge\theta_0+z_\alpha\sigma/\sqrt n$, uniformemente più potente per $H_1:\theta>\theta_0$. **LRT**: $\Lambda=\frac{\sup_{\Theta_0}L}{L(\hat\theta_{ML})}\in(0,1]$, rifiuto per $\Lambda\le\lambda_0$; $-2\log\Lambda\to\chi^2_g$ (Wilks).
+- **Procedura**: statistica test con legge nota sotto $H_0$, regione critica dai quantili (destra, sinistra, bilaterale), confronto con il valore osservato.
+- **Test parametrici**: $Z$ ($\sigma$ nota), $t_{n-1}$ ($\sigma$ incognita), varianza con $\chi^2_n$ ($\mu$ nota) o $\chi^2_{n-1}$ ($\mu$ incognita), $Z_{m,n}$ (due medie, varianze note), $t_{m+n-2}$ (varianze uguali incognite), $t_{n-1}$ sulle differenze (dati appaiati), $F_{m-1,n-1}$ (due varianze), $Z$ asintotico (una proporzione e confronto tra proporzioni con $\hat F$ combinato). Ogni regione critica si scrive sia sulla statistica sia sui dati ($\bar x$, $s^2$, $f_n$).
+- **p-value**: probabilità, sotto $H_0$, di un valore uguale o più estremo di quello osservato; è il più piccolo $\alpha$ con rifiuto. Si rifiuta se $p<\alpha$. Non è la probabilità di $H_0$ e non dà evidenza a favore di $H_0$.
+- **Dualità**: $H_0:\theta=\theta_0$ non è rifiutata al livello $\alpha$ se e solo se $\theta_0\in IC_{1-\alpha}(\theta)$.
+
+::: {.attenzione}
+**Refusi e punti da controllare nelle slide.**
+
+- Slide 33: "il denominatore è molto vicino al denominatore" va letto "il numeratore è molto vicino al denominatore".
+- Slide 50: la regione critica è scritta $|\bar x_n|>c$, va letta $|\bar x_n-\mu_0|>c$.
+- Slide 74: nella terza riga compare $Z_{n,m}$ invece di $Z_{m,n}$.
+- Slide 76-78 e 79-81: la numerosità di $X$ e $Y$ è scambiata tra una slide e l'altra ($m$ e $n$); nelle slide 92-93 (proporzioni) i ruoli sono invertiti rispetto ai test sulle medie.
+- Slide 81: la seconda ipotesi alternativa è scritta $\sigma_X^2>\sigma_Y^2$ ma, con la regione $F_{m,n}\le F_{1-\alpha;\cdots}$, è $\sigma_X^2<\sigma_Y^2$; nella regione bilaterale compare $F_{n,m}$ invece di $F_{m,n}$.
+:::

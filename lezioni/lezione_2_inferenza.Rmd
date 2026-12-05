@@ -1,0 +1,431 @@
+# Lezione 2: Campioni casuali e distribuzioni campionarie
+
+<!-- File child: niente YAML qui. Il setup (librerie, tema, palette) è nel file principale. -->
+
+::: {.nota}
+**Fonte e convenzioni.** Slide *Campioni casuali e distribuzioni campionarie*. Le formule sono dimostrate; i teoremi che le slide non dimostrano (indipendenza di $\bar X_n$ e $S_n^2$, teorema del limite centrale, varianze di $\hat\sigma_n^2$ e $S_n^2$, proprietà dello score) sono dati per buoni. I riquadri **Ricorda** richiamano i prerequisiti, anche della Lezione 1. Le slide non contengono grafici: quelli qui sono illustrativi.
+:::
+
+## Principi dell'inferenza statistica
+
+- **Statistica descrittiva**: problema *diretto* (deduzione). Si hanno informazioni sull'intera popolazione e se ne sintetizzano gli aspetti rilevanti.
+- **Inferenza statistica**: problema *inverso* (induzione probabilistica). Dai dati di un **campione** si ricavano informazioni sull'intera popolazione da cui è stato estratto.
+
+Il processo inferenziale ha cinque elementi: la popolazione di riferimento, il campione casuale, la procedura di raccolta dei dati, la tecnica inferenziale (dal risultato parziale a quello generale) e un giudizio sulla validità statistica della procedura.
+
+::: {.definizione}
+**Popolazione e spazio parametrico.** Il problema reale diventa un problema statistico specificando una v.c. $X\sim f(x;\theta)$, dove $f(x;\theta)$ è una distribuzione di probabilità se $X$ è discreta e una densità se $X$ è continua. Il **parametro** $\theta$ (o vettore di parametri) identifica la singola v.c. nella famiglia parametrica $f(x;\cdot)$. L'insieme dei valori che $\theta$ può assumere è lo **spazio parametrico** $\Theta$.
+:::
+
+Dalla popolazione si estraggono $n$ unità. La procedura di selezione genera una $n$-pla di v.c. $(X_1,\dots,X_n)$; la sua determinazione numerica $(x_1,\dots,x_n)$ è il **campione osservato**. Ogni $X_i$ deve avere la stessa distribuzione di $X$, così che $(X_1,\dots,X_n)$ sia un insieme di $n$ repliche di $X$.
+
+Le **procedure inferenziali** collegano l'informazione campionaria alla conoscenza della popolazione. Sono di tre tipi:
+
+1. **Stima**: determinare un valore numerico per $\theta$;
+2. **Test delle ipotesi**: stabilire quale tra due ipotesi alternative sia più verosimile;
+3. **Intervalli di confidenza**: determinare un intervallo che, con una fiducia prefissata, contenga $\theta$.
+
+Il giudizio sulla validità consiste nel definire cosa sia una procedura *ottimale* e nell'individuare i metodi che la producono.
+
+## Campione casuale e statistiche
+
+::: {.definizione}
+**Campione casuale.** Le v.c. $(X_1,\dots,X_n)$ estratte da $X\sim f(x;\theta)$ formano un campione casuale se
+
+1. sono **mutuamente indipendenti**;
+2. ciascuna $X_i$ ha la stessa distribuzione marginale di $X$ (sono quindi v.c. **i.i.d.**).
+
+$n$ è la **numerosità campionaria**.
+:::
+
+::: {.teorema}
+**Distribuzione congiunta del campione.**
+$$f(x_1,\dots,x_n;\theta)=f(x_1;\theta)\,f(x_2;\theta)\cdots f(x_n;\theta)=\prod_{i=1}^nf(x_i;\theta).$$
+:::
+
+::: {.ricorda}
+Dalla Lezione 1: le componenti di una v.c. multivariata sono indipendenti se e solo se la congiunta si fattorizza nel prodotto delle marginali.
+:::
+
+::: {.dimostrazione}
+Per la condizione 1 (indipendenza) la congiunta è il prodotto delle marginali, $f_n=\prod_if_{X_i}(x_i)$. Per la condizione 2 ciascuna marginale coincide con quella di $X$, cioè $f_{X_i}(x_i)=f(x_i;\theta)$. Sostituendo si ottiene la formula.
+:::
+
+::: {.definizione}
+**Statistica.** È una funzione a valori reali $T_n=T(X_1,\dots,X_n)$ del campione casuale che **non dipende da quantità incognite**. Nella teoria della stima si chiama *stimatore*, nella teoria dei test *statistica test*. Il valore $t_n=T(x_1,\dots,x_n)$ che assume sul campione osservato è la *statistica calcolata*.
+:::
+
+| Statistica | Simbolo | Formula |
+|:--|:-:|:-:|
+| Media campionaria | $\bar X_n$ | $\dfrac1n\sum_{i=1}^nX_i$ |
+| Somma campionaria | $Y_n$ | $\sum_{i=1}^nX_i=n\bar X_n$ |
+| Varianza campionaria | $\hat\sigma_n^2$ | $\dfrac1n\sum_{i=1}^n(X_i-\bar X_n)^2$ |
+| Varianza campionaria corretta | $S_n^2$ | $\dfrac1{n-1}\sum_{i=1}^n(X_i-\bar X_n)^2$ |
+| Minimo campionario | $X_{(1)}$ | $\min\{X_1,\dots,X_n\}$ |
+| Massimo campionario | $X_{(n)}$ | $\max\{X_1,\dots,X_n\}$ |
+
+Una statistica è una v.c., quindi ha una distribuzione: la **distribuzione campionaria**. Se la popolazione $X\sim f(x;\theta)$ è nota, la si può studiare con:
+
+1. la tecnica delle trasformazioni di variabili (distribuzione esatta nei casi semplici);
+2. la funzione generatrice dei momenti, quando la distribuzione di $T_n$ è riconoscibile;
+3. il calcolo dei momenti di $T_n$ a partire da quelli di $X$;
+4. un'approssimazione asintotica tramite teoremi limite;
+5. un'approssimazione numerica (ad esempio per simulazione).
+
+::: {.teorema}
+**Identità utile.**
+$$\sum_{i=1}^n(X_i-\bar X_n)^2=\sum_{i=1}^nX_i^2-n\bar X_n^2,\qquad\text{quindi}\qquad \hat\sigma_n^2=\frac1n\sum_{i=1}^nX_i^2-\bar X_n^2,\quad S_n^2=\frac1{n-1}\sum_{i=1}^nX_i^2-\frac{n}{n-1}\bar X_n^2.$$
+:::
+
+::: {.dimostrazione}
+Si sviluppa il quadrato e si usa $\sum_iX_i=n\bar X_n$:
+$$\sum_i(X_i-\bar X_n)^2=\sum_iX_i^2-2\bar X_n\sum_iX_i+n\bar X_n^2=\sum_iX_i^2-2n\bar X_n^2+n\bar X_n^2=\sum_iX_i^2-n\bar X_n^2.$$
+Dividendo per $n$ o per $n-1$ si ottengono le due espressioni.
+:::
+
+::: {.esempio}
+**Distribuzione campionaria di $\bar X_4$ da una popolazione Bernoulliana.** Campione di dimensione $n=4$ da $X\sim\text{Ber}(\theta)$, con $X_i\in\{0,1\}$. Lo spazio campionario ha $2^4=16$ campioni. Ogni campione con $k$ successi ha probabilità $\theta^k(1-\theta)^{4-k}$ e media campionaria $k/4$. Raggruppando i campioni con la stessa media si ottiene:
+
+| $k$ | Campioni | $\bar X_4$ | $f_{\bar X_4}(\cdot;\theta)$ |
+|:-:|:-:|:-:|:-:|
+| 0 | 0000 | $0$ | $\binom40(1-\theta)^4=(1-\theta)^4$ |
+| 1 | 0001, 0010, 0100, 1000 | $\frac14$ | $\binom41\theta(1-\theta)^3$ |
+| 2 | 0011, 0101, 0110, 1001, 1010, 1100 | $\frac12$ | $\binom42\theta^2(1-\theta)^2$ |
+| 3 | 0111, 1011, 1101, 1110 | $\frac34$ | $\binom43\theta^3(1-\theta)$ |
+| 4 | 1111 | $1$ | $\binom44\theta^4=\theta^4$ |
+:::
+
+Il coefficiente $\binom4k$ conta i campioni con $k$ successi, tutti con la stessa probabilità: sommando (eventi incompatibili) si ha $f_{\bar X_4}(k/4;\theta)=\binom4k\theta^k(1-\theta)^{4-k}$. La somma è 1 per il teorema del binomio, $\sum_k\binom4k\theta^k(1-\theta)^{4-k}=(\theta+1-\theta)^4=1$. Ciò che conta è che la distribuzione campionaria **dipende da $\theta$**.
+
+```{r campionaria-bernoulli, fig.cap="Distribuzione campionaria di $\\bar X_4$ per tre valori di $\\theta$ (grafico illustrativo).", fig.height=3.4, out.width="95%"}
+k <- 0:4
+df_b <- do.call(rbind, lapply(c(0.3, 0.5, 0.8), function(th) {
+  data.frame(media = k / 4, prob = dbinom(k, 4, th), theta = paste("theta =", th))
+}))
+
+ggplot(df_b, aes(media, prob)) +
+  geom_col(fill = col_principale, width = 0.15) +
+  facet_wrap(~theta) +
+  scale_x_continuous(breaks = k / 4, labels = c("0", "1/4", "1/2", "3/4", "1")) +
+  labs(x = expression(bar(x)[4]), y = "Probabilità")
+```
+
+## Momenti esatti delle statistiche campionarie
+
+Valgono per qualunque modello con $\mu$ e $\sigma^2$ finiti.
+
+::: {.ricorda}
+Per v.c. e costanti $a$: $E(aZ)=aE(Z)$, $E(\sum Z_i)=\sum E(Z_i)$ (linearità) e $\operatorname{Var}(aZ)=a^2\operatorname{Var}(Z)$. Dalla Lezione 1: se le v.c. sono indipendenti, le covarianze sono nulle, quindi $\operatorname{Var}(\sum Z_i)=\sum\operatorname{Var}(Z_i)$. Infine $\operatorname{Var}(Z)=E(Z^2)-[E(Z)]^2$.
+:::
+
+::: {.teorema}
+**Media campionaria.** Se $(X_1,\dots,X_n)$ è un campione casuale con $E(X)=\mu$ e $\operatorname{Var}(X)=\sigma^2<\infty$,
+$$E(\bar X_n)=\mu,\qquad\operatorname{Var}(\bar X_n)=\frac{\sigma^2}{n},\qquad E(\bar X_n^2)=\frac{\sigma^2}{n}+\mu^2.$$
+:::
+
+::: {.dimostrazione}
+Ogni $X_i$ ha media $\mu$ e varianza $\sigma^2$. Per la linearità,
+$$E(\bar X_n)=\frac1n\sum_{i=1}^nE(X_i)=\frac1n(n\mu)=\mu.$$
+Portando fuori la costante $\frac1n$ (al quadrato) e usando l'indipendenza,
+$$\operatorname{Var}(\bar X_n)=\frac1{n^2}\sum_{i=1}^n\operatorname{Var}(X_i)=\frac1{n^2}(n\sigma^2)=\frac{\sigma^2}{n}.$$
+Infine $E(\bar X_n^2)=\operatorname{Var}(\bar X_n)+[E(\bar X_n)]^2=\sigma^2/n+\mu^2$.
+:::
+
+Significato: $\bar X_n$ ha lo stesso valore atteso della popolazione, ma varianza ridotta di un fattore $1/n$. All'aumentare di $n$ la distribuzione di $\bar X_n$ si concentra intorno a $\mu$.
+
+::: {.teorema}
+**Varianza campionaria.** Con le stesse ipotesi,
+$$E(\hat\sigma_n^2)=\frac{n-1}{n}\sigma^2,\qquad\operatorname{Var}(\hat\sigma_n^2)=\frac{(n-1)^2}{n^3}\Big[\bar\mu_4-\frac{n-3}{n-1}\sigma^4\Big],$$
+dove $\bar\mu_4=E[(X-\mu)^4]$ è il momento centrale quarto della popolazione.
+:::
+
+::: {.dimostrazione}
+**Valore atteso.** Per l'identità utile $\hat\sigma_n^2=\frac1n\sum_iX_i^2-\bar X_n^2$. Sia $\mu_2=E(X_i^2)$ il momento secondo dall'origine, con $\sigma^2=\mu_2-\mu^2$. Per linearità e per il teorema precedente,
+$$E(\hat\sigma_n^2)=\frac1n\sum_{i=1}^nE(X_i^2)-E(\bar X_n^2)=\mu_2-\Big(\frac{\sigma^2}{n}+\mu^2\Big)=(\mu_2-\mu^2)-\frac{\sigma^2}{n}=\sigma^2-\frac{\sigma^2}{n}=\frac{n-1}{n}\sigma^2.$$
+La formula della varianza è enunciata nelle slide senza dimostrazione, quindi la accettiamo.
+:::
+
+::: {.teorema}
+**Varianza campionaria corretta.**
+$$E(S_n^2)=\sigma^2,\qquad\operatorname{Var}(S_n^2)=\frac1n\Big[\bar\mu_4-\frac{n-3}{n-1}\sigma^4\Big].$$
+:::
+
+::: {.dimostrazione}
+Moltiplicando e dividendo per $n$, $S_n^2=\frac{n}{n-1}\hat\sigma_n^2$. Quindi
+$$E(S_n^2)=\frac{n}{n-1}E(\hat\sigma_n^2)=\frac{n}{n-1}\cdot\frac{n-1}{n}\sigma^2=\sigma^2.$$
+Per la varianza, $\operatorname{Var}(S_n^2)=\big(\frac{n}{n-1}\big)^2\operatorname{Var}(\hat\sigma_n^2)=\frac{n^2}{(n-1)^2}\cdot\frac{(n-1)^2}{n^3}[\cdots]=\frac1n[\cdots]$, usando la formula accettata per $\operatorname{Var}(\hat\sigma_n^2)$.
+:::
+
+::: {.nota}
+$\hat\sigma_n^2$ **sottostima** in media la varianza (fattore $\frac{n-1}{n}$), mentre $S_n^2$ ha valore atteso esattamente $\sigma^2$: per questo si chiama "corretta". Un controllo per simulazione, con $n=5$ e $\sigma^2=4$ (valori attesi: $\frac45\cdot4=3.2$ e $4$):
+:::
+
+```{r simulazione-varianze}
+set.seed(1)
+n <- 5; sigma2 <- 4
+camp <- replicate(10000, rnorm(n, mean = 10, sd = sqrt(sigma2)))
+s2   <- apply(camp, 2, var)        # S_n^2: divisore n - 1
+sh2  <- s2 * (n - 1) / n           # sigma-hat^2: divisore n
+c(media_S2 = mean(s2), media_sigmahat2 = mean(sh2))
+```
+
+## Distribuzioni campionarie con popolazione normale
+
+::: {.ricorda}
+- **Proprietà riproduttiva della normale**: una combinazione lineare di normali indipendenti è normale. Inoltre se $W\sim N(m,s^2)$, allora $\dfrac{W-m}{s}\sim N(0,1)$, e se $Z\sim N(0,1)$ allora $a+bZ\sim N(a,b^2)$.
+- **Chi-quadrato**: la somma dei quadrati di $p$ v.c. $N(0,1)$ indipendenti è una $\chi^2_p$. La sua funzione generatrice dei momenti è $M(t)=(1-2t)^{-p/2}$ (per $t<\frac12$).
+- **Funzione generatrice dei momenti** (fgm): per v.c. indipendenti la fgm della somma è il prodotto delle fgm, e la fgm determina la distribuzione.
+- **$t$ di Student**: se $U\sim N(0,1)$ e $V\sim\chi^2_p$ sono indipendenti, $T=\dfrac{U}{\sqrt{V/p}}\sim t_p$.
+- **$F$ di Fisher**: se $U\sim\chi^2_p$ e $V\sim\chi^2_q$ sono indipendenti, $W=\dfrac{U/p}{V/q}\sim F_{p,q}$.
+:::
+
+::: {.teorema}
+**Media e varianza campionaria da una popolazione normale.** Sia $(X_1,\dots,X_n)$ un campione casuale da $X\sim N(\mu,\sigma^2)$. Allora:
+
+1. $\bar X_n\sim N\big(\mu,\frac{\sigma^2}{n}\big)$, e quindi $Z=\dfrac{\bar X_n-\mu}{\sqrt{\sigma^2/n}}=\dfrac{\sqrt n(\bar X_n-\mu)}{\sigma}\sim N(0,1)$;
+2. $\bar X_n$ e $S_n^2$ sono **indipendenti**;
+3. $\dfrac{(n-1)S_n^2}{\sigma^2}=\dfrac{n\hat\sigma_n^2}{\sigma^2}=\dfrac1{\sigma^2}\sum_{i=1}^n(X_i-\bar X_n)^2\sim\chi^2_{n-1}$.
+:::
+
+::: {.dimostrazione}
+**Punto 1.** $\bar X_n=\frac1n\sum_iX_i$ è combinazione lineare di normali indipendenti, quindi è normale. Media e varianza sono quelle già calcolate, $\mu$ e $\sigma^2/n$. Standardizzando si ottiene $Z\sim N(0,1)$.
+
+**Punto 2.** Enunciato nelle slide senza dimostrazione: lo accettiamo.
+
+**Punto 3.** Si parte da $\sum_i\big(\frac{X_i-\mu}{\sigma}\big)^2$: somma dei quadrati di $n$ normali standard indipendenti, quindi $\chi^2_n$. Si somma e si sottrae $\bar X_n$ dentro la parentesi:
+$$\sum_{i=1}^n\Big(\frac{X_i-\mu}{\sigma}\Big)^2=\sum_{i=1}^n\Big(\frac{(X_i-\bar X_n)+(\bar X_n-\mu)}{\sigma}\Big)^2=\sum_{i=1}^n\Big(\frac{X_i-\bar X_n}{\sigma}\Big)^2+n\Big(\frac{\bar X_n-\mu}{\sigma}\Big)^2.$$
+Il doppio prodotto $\frac{2}{\sigma^2}(\bar X_n-\mu)\sum_i(X_i-\bar X_n)$ si annulla perché $\sum_i(X_i-\bar X_n)=0$. Chiamo $A$ il membro di sinistra, $B$ il primo addendo e $C$ il secondo:
+
+- $A\sim\chi^2_n$;
+- $C=\big(\frac{\bar X_n-\mu}{\sigma/\sqrt n}\big)^2$ è il quadrato di una $N(0,1)$ (punto 1), quindi $C\sim\chi^2_1$;
+- $B=\frac{(n-1)S_n^2}{\sigma^2}$ dipende solo da $S_n^2$ e $C$ solo da $\bar X_n$: per il punto 2 sono indipendenti.
+
+Poiché $A=B+C$ con $B,C$ indipendenti, le fgm si moltiplicano: $M_A(t)=M_B(t)M_C(t)$. Quindi
+$$M_B(t)=\frac{M_A(t)}{M_C(t)}=\frac{(1-2t)^{-n/2}}{(1-2t)^{-1/2}}=(1-2t)^{-(n-1)/2},$$
+che è la fgm di una $\chi^2_{n-1}$. Dunque $B=\frac{(n-1)S_n^2}{\sigma^2}\sim\chi^2_{n-1}$. L'uguaglianza con $\frac{n\hat\sigma_n^2}{\sigma^2}$ segue da $S_n^2=\frac n{n-1}\hat\sigma_n^2$.
+:::
+
+::: {.teorema}
+**Corollario ($\mu=\mu_0$ nota).** Con $S_0^2=\frac1n\sum_i(X_i-\mu_0)^2$,
+$$\frac{nS_0^2}{\sigma^2}=\sum_{i=1}^n\Big(\frac{X_i-\mu_0}{\sigma}\Big)^2\sim\chi^2_n.$$
+:::
+
+::: {.dimostrazione}
+Ogni $\frac{X_i-\mu_0}{\sigma}$ è una $N(0,1)$ (standardizzazione) e le $n$ v.c. sono indipendenti. La loro somma dei quadrati è una $\chi^2_n$ per definizione. Con $\mu$ nota i gradi di libertà sono $n$; sostituendo $\mu$ con $\bar X_n$ se ne perde uno ($n-1$).
+:::
+
+::: {.teorema}
+**$t$ di Student per la media campionaria ($\sigma^2$ incognita).**
+$$T=\frac{\sqrt n(\bar X_n-\mu)}{S_n}\sim t_{n-1}.$$
+:::
+
+::: {.dimostrazione}
+Pongo $U=\frac{\sqrt n(\bar X_n-\mu)}{\sigma}\sim N(0,1)$ e $V=\frac{(n-1)S_n^2}{\sigma^2}\sim\chi^2_{n-1}$ (con $p=n-1$). Sono indipendenti per il punto 2 del teorema. Per la definizione di $t$,
+$$\frac{U}{\sqrt{V/(n-1)}}=\frac{\sqrt n(\bar X_n-\mu)/\sigma}{\sqrt{S_n^2/\sigma^2}}=\frac{\sqrt n(\bar X_n-\mu)/\sigma}{S_n/\sigma}=\frac{\sqrt n(\bar X_n-\mu)}{S_n}\sim t_{n-1}.$$
+Il fattore $(n-1)$ si semplifica e $\sigma$ si elide tra numeratore e denominatore: la statistica non dipende più dal parametro incognito $\sigma$.
+:::
+
+::: {.teorema}
+**$F$ di Fisher per il rapporto tra varianze.** Siano $(X_1,\dots,X_n)$ da $N(\mu_x,\sigma_x^2)$ e $(Y_1,\dots,Y_m)$ da $N(\mu_y,\sigma_y^2)$, due campioni indipendenti, con varianze corrette $S_x^2$ e $S_y^2$. Allora
+$$\frac{S_x^2/\sigma_x^2}{S_y^2/\sigma_y^2}\sim F_{n-1,\,m-1}.$$
+:::
+
+::: {.dimostrazione}
+$U=\frac{(n-1)S_x^2}{\sigma_x^2}\sim\chi^2_{n-1}$ e $V=\frac{(m-1)S_y^2}{\sigma_y^2}\sim\chi^2_{m-1}$ per il punto 3. Sono indipendenti perché calcolate su campioni indipendenti. Per la definizione di $F$ con $p=n-1$, $q=m-1$,
+$$\frac{U/(n-1)}{V/(m-1)}=\frac{S_x^2/\sigma_x^2}{S_y^2/\sigma_y^2}\sim F_{n-1,\,m-1}.$$
+:::
+
+## Approssimazioni asintotiche: teorema del limite centrale
+
+Non sempre la distribuzione esatta di $Y_n$ o $\bar X_n$ è nota o agevole da usare. Si ricorre allora alla convergenza delle successioni $(Y_n)$ e $(\bar X_n)$.
+
+::: {.definizione}
+**Convergenza in distribuzione.** Una successione di v.c. $(X_n)$ con ripartizioni $F_n$ converge in distribuzione a $X$, con ripartizione $F_X$, e si scrive $X_n\xrightarrow{d}X$, se
+$$\lim_{n\to\infty}F_n(x)=F_X(x)$$
+in ogni punto $x$ in cui $F_X$ è continua. Per $n$ abbastanza grande è quindi ragionevole assumere $F_{X_n}(x)\simeq F_X(x)$.
+:::
+
+::: {.teorema}
+**Teorema del limite centrale (TLC).** Sia $(X_n)$ una successione di v.c. i.i.d. con media $E[X]$ e varianza $0<\operatorname{Var}[X]<\infty$. Allora
+$$\frac{\sqrt n(\bar X_n-E[X])}{\sqrt{\operatorname{Var}[X]}}\xrightarrow{d}N(0,1).$$
+Il teorema è dato per buono (le slide non lo dimostrano).
+:::
+
+Per $n$ grande ma finito si scrive $\stackrel{A}{\sim}$ ("approssimativamente distribuito come"). Il TLC ha queste conseguenze, che si ricavano direttamente. Sia $Z_n=\dfrac{\sqrt n(\bar X_n-E[X])}{\sqrt{\operatorname{Var}[X]}}\stackrel{A}{\sim}N(0,1)$ e $\Phi$ la ripartizione della $N(0,1)$.
+
+::: {.teorema}
+$$\bar X_n\stackrel{A}{\sim}N\Big(E[X],\frac{\operatorname{Var}[X]}{n}\Big),\qquad Y_n\stackrel{A}{\sim}N\big(nE[X],\,n\operatorname{Var}[X]\big).$$
+$$F_{\bar X_n}(x)\simeq\Phi\Big(\frac{\sqrt n(x-E[X])}{\sqrt{\operatorname{Var}[X]}}\Big),\qquad F_{Y_n}(x)\simeq\Phi\Big(\frac{x-nE[X]}{\sqrt{n\operatorname{Var}[X]}}\Big).$$
+$$\Pr(a\le Y_n\le b)\simeq\Phi\Big(\frac{b-nE[X]}{\sqrt{n\operatorname{Var}[X]}}\Big)-\Phi\Big(\frac{a-nE[X]}{\sqrt{n\operatorname{Var}[X]}}\Big),$$
+$$\Pr(Y_n\le b)\simeq\Phi\Big(\frac{b-nE[X]}{\sqrt{n\operatorname{Var}[X]}}\Big),\qquad\Pr(Y_n\ge a)\simeq1-\Phi\Big(\frac{a-nE[X]}{\sqrt{n\operatorname{Var}[X]}}\Big).$$
+Per $\bar X_n$ valgono le stesse relazioni sugli intervalli, con la standardizzazione $\frac{\sqrt n(\cdot-E[X])}{\sqrt{\operatorname{Var}[X]}}$.
+:::
+
+::: {.dimostrazione}
+**Distribuzioni approssimate.** Da $Z_n$ si ricava $\bar X_n=E[X]+\sqrt{\operatorname{Var}[X]/n}\;Z_n$: trasformazione lineare di una $N(0,1)$, quindi $\bar X_n\stackrel{A}{\sim}N\big(E[X],\operatorname{Var}[X]/n\big)$. Poiché $Y_n=n\bar X_n$, la media diventa $nE[X]$ e la varianza $n^2\cdot\frac{\operatorname{Var}[X]}{n}=n\operatorname{Var}[X]$.
+
+**Ripartizioni.** Poiché $\sqrt n>0$ e $\sqrt{\operatorname{Var}[X]}>0$, l'evento $\{\bar X_n\le x\}$ coincide con $\big\{Z_n\le\frac{\sqrt n(x-E[X])}{\sqrt{\operatorname{Var}[X]}}\big\}$, quindi $F_{\bar X_n}(x)=P(Z_n\le\cdot)\simeq\Phi(\cdot)$. Per $Y_n$: $\{Y_n\le x\}=\{\bar X_n\le x/n\}$, e sostituendo $x/n$ si ha $\frac{\sqrt n(x/n-E[X])}{\sqrt{\operatorname{Var}[X]}}=\frac{x-nE[X]}{\sqrt{n\operatorname{Var}[X]}}$.
+
+**Intervalli e code.** $\Pr(a\le Y_n\le b)=F_{Y_n}(b)-F_{Y_n}(a)$ e si applica la formula precedente. Il caso $a\to-\infty$ dà $\Pr(Y_n\le b)$, dato che $\Phi(-\infty)=0$. Per la coda destra, $\Pr(Y_n\ge a)=1-\Pr(Y_n<a)\simeq1-\Phi\big(\frac{a-nE[X]}{\sqrt{n\operatorname{Var}[X]}}\big)$.
+:::
+
+### Applicazione ai modelli notevoli
+
+::: {.ricorda}
+Per $X\sim\text{Poisson}(\theta)$ si ha $E[X]=\operatorname{Var}[X]=\theta$, per $X\sim\text{Esponenziale}$ di media $\theta$ si ha $E[X]=\theta$ e $\operatorname{Var}[X]=\theta^2$. La somma di $n$ Bernoulli($\theta$) indipendenti è una $\text{Binom}(n,\theta)$; la somma di $n$ Poisson($\theta$) indipendenti è una $\text{Pois}(n\theta)$.
+:::
+
+::: {.dimostrazione}
+**Bernoulli** ($P(X=1)=\theta$, $P(X=0)=1-\theta$). $E[X]=\theta$ e $E[X^2]=\theta$ (perché $X^2=X$), quindi $\operatorname{Var}[X]=\theta-\theta^2=\theta(1-\theta)$.
+
+**Uniforme su $(0,\theta)$** (densità $1/\theta$). $E[X]=\int_0^\theta\frac x\theta dx=\frac\theta2$, $E[X^2]=\int_0^\theta\frac{x^2}\theta dx=\frac{\theta^2}3$, quindi $\operatorname{Var}[X]=\frac{\theta^2}3-\frac{\theta^2}4=\frac{\theta^2}{12}$.
+:::
+
+Sostituendo $E[X]$ e $\operatorname{Var}[X]$ nelle formule del TLC:
+
+| Modello | $E[X]$ | $\operatorname{Var}[X]$ | $Y_n\stackrel{A}{\sim}$ | $\bar X_n\stackrel{A}{\sim}$ |
+|:--|:-:|:-:|:-:|:-:|
+| Bernoulli / Binomiale | $\theta$ | $\theta(1-\theta)$ | $N\big(n\theta,\,n\theta(1-\theta)\big)$ | $N\big(\theta,\frac{\theta(1-\theta)}n\big)$ |
+| Poisson | $\theta$ | $\theta$ | $N(n\theta,\,n\theta)$ | $N\big(\theta,\frac\theta n\big)$ |
+| Esponenziale | $\theta$ | $\theta^2$ | $N(n\theta,\,n\theta^2)$ | $N\big(\theta,\frac{\theta^2}n\big)$ |
+| Uniforme $(0,\theta)$ | $\frac\theta2$ | $\frac{\theta^2}{12}$ | $N\big(\frac{n\theta}2,\frac{n\theta^2}{12}\big)$ | $N\big(\frac\theta2,\frac{\theta^2}{12n}\big)$ |
+
+::: {.esempio}
+**Accuratezza dell'approssimazione normale della Binomiale.** Calcolare $\Pr(Y_n\ge30)$ con $n=100$ prove Bernoulliane indipendenti e $\theta=0.4$.
+:::
+
+**Calcolo esatto** ($Y_n\sim\text{Binom}(100,0.4)$):
+$$\Pr(Y_n\ge30)=\sum_{i=30}^{100}\binom{100}{i}(0.4)^i(0.6)^{100-i}=0.985.$$
+**Con il TLC**: $E[Y_n]=n\theta=40$ e $\operatorname{Var}[Y_n]=n\theta(1-\theta)=100\cdot0.4\cdot0.6=24$, quindi
+$$\Pr(Y_n\ge30)\simeq1-\Phi\Big(\frac{30-40}{\sqrt{24}}\Big)=1-\Phi(-2.041)=0.979.$$
+L'accuratezza dipende da $n$ e da $\theta$, che nei problemi inferenziali non è noto.
+
+```{r binomiale-normale, fig.cap="Distribuzione binomiale ($n=100$, $\\theta=0.4$) e densità normale approssimante $N(40,24)$ (grafico illustrativo). L'area dalla linea tratteggiata in poi corrisponde a $\\Pr(Y_n\\ge30)$.", fig.height=3.6, out.width="85%"}
+n <- 100; th <- 0.4
+mu <- n * th; s2 <- n * th * (1 - th)
+
+esatto <- 1 - pbinom(29, n, th)                 # Pr(Y >= 30), binomiale
+appr <- 1 - pnorm((30 - mu) / sqrt(s2))         # approssimazione TLC
+round(c(esatto = esatto, TLC = appr), 3)
+
+df_bn <- data.frame(y = 15:65, p = dbinom(15:65, n, th))
+ggplot(df_bn, aes(y, p)) +
+  geom_col(fill = col_principale, alpha = 0.55, width = 0.9) +
+  stat_function(fun = dnorm, args = list(mean = mu, sd = sqrt(s2)),
+                colour = col_secondaria, linewidth = 1) +
+  geom_vline(xintercept = 30, linetype = "dashed") +
+  labs(x = expression(y[n]), y = "Probabilità / densità")
+```
+
+::: {.nota}
+Un'osservazione mia, non presente nelle slide: sostituendo $30$ con $29.5$ (*correzione di continuità*, perché la binomiale è discreta) l'approssimazione sale a $0.984$, molto più vicina al valore esatto $0.985$.
+:::
+
+## Funzione di verosimiglianza
+
+Sia $f_n(\mathbf x;\theta)$ la distribuzione congiunta del campione, con $\mathbf x=(x_1,\dots,x_n)$.
+
+- **Prima dell'esperimento**, con $\theta$ fissato, $f_n(\mathbf x;\theta)$ è la probabilità che si verifichi il vettore $\mathbf x$ (se $X$ è discreta), oppure è proporzionale alla probabilità che il campione cada in un intorno infinitesimo di $\mathbf x$ (se $X$ è continua).
+- **Dopo aver osservato** $\mathbf x$, con $\theta$ incognito, la stessa espressione vista come funzione di $\theta$ è la **funzione di verosimiglianza** (fdv) $L(\theta;\mathbf x)$.
+
+La fdv formalizza l'informazione che i dati forniscono su $\theta$, assegnando a ogni $\theta\in\Theta$ una misura di plausibilità. I valori di $\theta$ dove $L$ è più alta sono i più compatibili con il campione.
+
+::: {.attenzione}
+I valori di $L(\theta;\mathbf x)$ **non sono probabilità assegnate a $\theta$**, perché $\theta$ non è una v.c. Nel caso discreto $L$ è la probabilità dell'evento $\mathbf X=\mathbf x$ al variare di $\theta$; nel caso continuo è la densità del campione realizzato.
+:::
+
+::: {.definizione}
+**Nucleo della verosimiglianza.** La fdv è definita a meno di costanti moltiplicative positive che non dipendono da $\theta$: $c\,L(\theta;\mathbf x)$, con $c>0$ anche dipendente dai dati, contiene la stessa informazione su $\theta$. Se $L(\theta;\mathbf x)=h(\mathbf x)\,g(\theta;\mathbf x)$, la funzione $g$ è il **nucleo** della fdv.
+:::
+
+La ragione è che il confronto tra due valori del parametro dipende solo dal rapporto $L(\theta_1;\mathbf x)/L(\theta_2;\mathbf x)$, e una costante comune si semplifica. La fdv è il punto di partenza per stima puntuale, stima per intervalli e verifica di ipotesi.
+
+::: {.teorema}
+**Verosimiglianza e log-verosimiglianza per un campione i.i.d.**
+$$L(\theta;\mathbf x)=\prod_{i=1}^nf(x_i;\theta),\qquad\log L(\theta;\mathbf x)=\sum_{i=1}^n\log f(x_i;\theta)\quad(\text{se }L>0).$$
+In forma aleatoria (prima di osservare i dati) si definisce la v.c. log-verosimiglianza $V_n(\theta)=\log L(\theta;\mathbf X)=\sum_{i=1}^n\log f(X_i;\theta)$.
+:::
+
+::: {.dimostrazione}
+La prima è la distribuzione congiunta del campione casuale, dimostrata sopra. Ricorda: $\log(ab)=\log a+\log b$, quindi il logaritmo trasforma il prodotto in somma. La somma è più comoda da derivare.
+:::
+
+::: {.definizione}
+**Verosimiglianza relativa.**
+$$\bar L(\theta;\mathbf x)=\frac{L(\theta;\mathbf x)}{\sup_{\theta\in\Theta}L(\theta;\mathbf x)},\qquad\theta\in\Theta.$$
+Assume valori in $[0,1]$ ed è proporzionale a $L$ (il denominatore non dipende da $\theta$). Se $L$ ha un unico punto di massimo $\hat\theta_{mv}$ (stima di massima verosimiglianza), allora $\bar L(\theta;\mathbf x)=L(\theta;\mathbf x)/L(\hat\theta_{mv};\mathbf x)$: ogni $\theta$ è confrontato direttamente con il valore preferito dal campione.
+:::
+
+::: {.definizione}
+**Score e informazione di Fisher.** La funzione score è la derivata prima della log-verosimiglianza:
+$$V_n'(\theta)=\frac{\partial}{\partial\theta}\log L(\theta;\mathbf X)=\frac{L'(\theta)}{L(\theta)}.$$
+L'**informazione di Fisher** è
+$$I_n(\theta)=E\Big[\Big(\frac{\partial}{\partial\theta}\log L(\theta;\mathbf X)\Big)^2\Big]=-E\Big[\frac{\partial^2}{\partial\theta^2}\log L(\theta;\mathbf X)\Big].$$
+:::
+
+L'uguaglianza $V_n'=L'/L$ è la regola di derivazione della funzione composta, $\frac{d}{d\theta}\log L=\frac1L\cdot L'$.
+
+::: {.teorema}
+**Proprietà dello score** (la slide rinvia a Piccolo, p. 526, per la dimostrazione, che quindi diamo per buona):
+$$E(V_n')=0,\qquad\operatorname{Var}(V_n')=E[(V_n')^2]=-E(V_n'')=I_n(\theta).$$
+:::
+
+::: {.esempio}
+**Verosimiglianza per il lancio di una moneta.** Non si conosce la probabilità $\theta$ che esca Testa, e si ipotizza che valga solo $\theta=0.1$ oppure $\theta=0.9$. In $10$ lanci si osservano $8$ Teste ($x_i=1$) e $2$ Croci ($x_i=0$).
+:::
+
+Sotto il modello Bernoulliano la probabilità del campione osservato è
+$$f_{10}(\mathbf x_{10};\theta)=\theta^{\sum x_i}(1-\theta)^{10-\sum x_i}=\theta^8(1-\theta)^2.$$
+Nei due punti: $f_{10}(\mathbf x_{10};0.9)=(0.9)^8(0.1)^2=0.004304672$ e $f_{10}(\mathbf x_{10};0.1)=(0.1)^8(0.9)^2=0.0000000081$. Il rapporto è
+$$\frac{(0.9)^8(0.1)^2}{(0.1)^8(0.9)^2}=\Big(\frac{0.9}{0.1}\Big)^6=9^6=531\,441:$$
+il campione osservato è $531\,441$ volte più probabile con $\theta=0.9$ che con $\theta=0.1$.
+
+```{r moneta-L}
+L <- function(theta) theta^8 * (1 - theta)^2
+c(`L(0.9)` = L(0.9), `L(0.1)` = L(0.1), rapporto = L(0.9) / L(0.1))
+```
+
+Estendendo a $\theta\in[0,1]$ la fdv è $L(\theta;\mathbf x)=\theta^8(1-\theta)^2$, e il valore più verosimile è $\theta=8/10$.
+
+::: {.esempio}
+**Modello bernoulliano e verosimiglianza relativa.** Per un campione generico di dimensione $n$ la fdv è
+$$L(\theta;\mathbf x)=\prod_{i=1}^n\theta^{x_i}(1-\theta)^{1-x_i}=\theta^{\sum x_i}(1-\theta)^{n-\sum x_i}.$$
+Nel campione con $n=10$ e $\sum x_i=8$ è $L(\theta;\mathbf x)=\theta^8(1-\theta)^2$ per $\theta\in[0,1]$, con unico massimo $\hat\theta_{mv}=0.8$. Calcolare la verosimiglianza relativa.
+:::
+
+**Il massimo.** Con $s=\sum_ix_i$ la log-verosimiglianza è $\log L=s\log\theta+(n-s)\log(1-\theta)$. Annullando la derivata,
+$$\frac{s}{\theta}-\frac{n-s}{1-\theta}=0\ \Longrightarrow\ s(1-\theta)=(n-s)\theta\ \Longrightarrow\ \hat\theta_{mv}=\frac sn.$$
+La derivata seconda $-\frac{s}{\theta^2}-\frac{n-s}{(1-\theta)^2}$ è negativa (per $0<s<n$), quindi è un massimo. Con $n=10$ e $s=8$ si ha $\hat\theta_{mv}=0.8$.
+
+**La verosimiglianza relativa.** Dividendo per il massimo $L(0.8;\mathbf x)=(0.8)^8(0.2)^2$,
+$$\bar L(\theta;\mathbf x)=\Big(\frac{\theta}{0.8}\Big)^8\Big(\frac{1-\theta}{0.2}\Big)^2,\qquad\theta\in[0,1].$$
+
+```{r verosimiglianza-grafico, fig.cap="Verosimiglianza $L(\\theta)$ e verosimiglianza relativa $\\bar L(\\theta)$ per 8 Teste su 10 lanci (grafico illustrativo). La linea tratteggiata è la stima di massima verosimiglianza $0.8$; i punti sono $\\theta=0.1$ e $\\theta=0.9$.", fig.height=3.6, out.width="95%"}
+th  <- seq(0, 1, length.out = 400)
+Lth <- th^8 * (1 - th)^2
+Lrel <- Lth / (0.8^8 * 0.2^2)
+
+df_L <- rbind(
+  data.frame(theta = th, valore = Lth,  grafico = "L(theta)"),
+  data.frame(theta = th, valore = Lrel, grafico = "L relativa")
+)
+L0 <- 0.8^8 * 0.2^2
+punti <- data.frame(theta  = rep(c(0.1, 0.9), 2),
+                    valore = c(L(0.1), L(0.9), L(0.1) / L0, L(0.9) / L0),
+                    grafico = rep(c("L(theta)", "L relativa"), each = 2))
+
+ggplot(df_L, aes(theta, valore)) +
+  geom_line(colour = col_principale, linewidth = 1) +
+  geom_vline(xintercept = 0.8, linetype = "dashed") +
+  geom_point(data = punti, colour = col_secondaria, size = 3) +
+  facet_wrap(~grafico, scales = "free_y") +
+  labs(x = expression(theta), y = NULL)
+```
+
+## Riepilogo
+
+- Un **campione casuale** è un insieme di v.c. i.i.d.; la sua congiunta è il prodotto $\prod_if(x_i;\theta)$. Una **statistica** è una funzione del campione che non dipende da quantità incognite; la sua distribuzione è la distribuzione campionaria.
+- $E(\bar X_n)=\mu$, $\operatorname{Var}(\bar X_n)=\sigma^2/n$; $E(\hat\sigma_n^2)=\frac{n-1}n\sigma^2$ e $E(S_n^2)=\sigma^2$.
+- Con popolazione normale: $\bar X_n\sim N(\mu,\sigma^2/n)$, $\frac{(n-1)S_n^2}{\sigma^2}\sim\chi^2_{n-1}$, $\frac{\sqrt n(\bar X_n-\mu)}{S_n}\sim t_{n-1}$, e il rapporto tra varianze corrette di due campioni indipendenti segue una $F_{n-1,m-1}$.
+- **TLC**: $\bar X_n\stackrel{A}{\sim}N(E[X],\operatorname{Var}[X]/n)$ e $Y_n\stackrel{A}{\sim}N(nE[X],n\operatorname{Var}[X])$, per qualsiasi popolazione con varianza finita.
+- La **verosimiglianza** $L(\theta;\mathbf x)=\prod_if(x_i;\theta)$ misura la plausibilità di ogni $\theta$ dati i dati osservati; non è una probabilità su $\theta$. Lo score ha media 0 e varianza pari all'informazione di Fisher.

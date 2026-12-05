@@ -1,0 +1,88 @@
+---
+title: "Appunti di Inferenza Statistica"
+author: "Il tuo nome"
+date: "`r format(Sys.Date(), '%d/%m/%Y')`"
+lang: it
+output:
+  html_document:
+    toc: true
+    toc_depth: 3
+    toc_float:
+      collapsed: true
+      smooth_scroll: true
+    number_sections: true
+    theme: cosmo
+    highlight: tango
+    css: style.css
+    df_print: paged
+    code_folding: hide
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  message = FALSE,
+  warning = FALSE,
+  fig.align = "center",
+  fig.width = 7,
+  fig.height = 4.2,
+  out.width = "85%",
+  dpi = 120
+)
+
+library(ggplot2)
+
+# Tema grafico condiviso da tutte le lezioni
+tema_appunti <- theme_minimal(base_size = 13) +
+  theme(
+    plot.title = element_text(face = "bold", colour = "#1f3a5f"),
+    plot.subtitle = element_text(colour = "#555555"),
+    panel.grid.minor = element_blank()
+  )
+theme_set(tema_appunti)
+
+# Palette condivisa
+col_principale <- "#1f3a5f"
+col_secondaria <- "#e07a1f"
+col_rifiuto    <- "#c0392b"
+```
+
+<div class="intro-box">
+
+**Come usare questi appunti.** Ogni lezione è un file separato nella cartella `lezioni/` e viene richiamata qui sotto con `child=`. Per aggiungere una lezione basta creare il file e aggiungere un nuovo chunk `child`.
+
+**Legenda dei riquadri**
+
+<div class="definizione">Definizione</div>
+<div class="teorema">Teorema / Proprietà</div>
+<div class="esempio">Esempio dalle slide</div>
+<div class="attenzione">Attenzione / Errore comune</div>
+<div class="nota">Nota o osservazione</div>
+<div class="ricorda">Ricorda (prerequisiti)</div>
+<div class="dimostrazione">Dimostrazione</div>
+
+</div>
+
+<!-- ====================== LEZIONI ====================== -->
+
+```{r lezione1, child='lezioni/lezione_1_inferenza.Rmd'}
+```
+
+```{r lezione2, child='lezioni/lezione_2_inferenza.Rmd'}
+```
+
+```{r lezione3, child='lezioni/lezione_3_inferenza.Rmd'}
+```
+
+```{r lezione4, child='lezioni/lezione_4_inferenza.Rmd'}
+```
+
+```{r lezione5, child='lezioni/lezione_5_inferenza.Rmd'}
+```
+
+```{r lezione6, child='lezioni/lezione_6_inferenza.Rmd'}
+```
+
+```{r lezione7, child='lezioni/lezione_7_inferenza.Rmd'}
+```
+

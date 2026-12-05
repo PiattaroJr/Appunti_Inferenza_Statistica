@@ -1,0 +1,372 @@
+# Lezione 5: Intervalli di confidenza
+
+<!-- File child: niente YAML qui. Il setup (librerie, tema, palette) è nel file principale. -->
+
+::: {.nota}
+**Fonte e convenzioni.** Slide *Intervalli di confidenza* e file di esercizi E2. Le formule sono dimostrate; sono dati per buoni i risultati che le slide non dimostrano (pivot per parametri di posizione e di scala, trasformazione integrale, normalità asintotica degli stimatori ML, teorema di Wilks). I riquadri **Ricorda** richiamano i prerequisiti, anche delle lezioni precedenti. Il grafico delle slide è ricostruito qui; gli altri due sono aggiunte illustrative.
+:::
+
+## Dalla stima puntuale alla stima per intervalli
+
+Per la variabilità campionaria, la stima puntuale $\hat\theta=T(x_1,\dots,x_n)$ difficilmente coincide con il vero valore $\theta_0$. Serve affiancarle una misura dell'incertezza: dato un grado di plausibilità, lo spazio parametrico $\Theta$ si divide in valori *compatibili* con i dati e valori *poco plausibili*. Invece di un numero si stima un intervallo, a cui si associa un **livello (coefficiente) di confidenza** $1-\alpha$, di solito $95\%$ o $99\%$.
+
+::: {.definizione}
+**Intervallo casuale e intervallo di confidenza.**
+
+- *Prima dell'estrazione*: un **intervallo casuale** ha estremi $L(\mathbf X)$ e $U(\mathbf X)$ che sono v.c. (funzioni del campione casuale), tali che
+$$P\big(L(\mathbf X)\le\theta\le U(\mathbf X)\big)=1-\alpha.$$
+- *Dopo l'estrazione*: sostituendo i dati osservati $\mathbf x=(x_1,\dots,x_n)$ si ottiene l'**intervallo di confidenza** $IC_\alpha(\theta)=[L(\mathbf x),U(\mathbf x)]$, un intervallo numerico fisso.
+:::
+
+### Interpretazione frequentista
+
+Due scritture simili hanno significati diversi (caso della media normale con $\sigma$ nota):
+
+- $P\Big(\theta-z_{\alpha/2}\dfrac\sigma{\sqrt n}\le\bar X_n\le\theta+z_{\alpha/2}\dfrac\sigma{\sqrt n}\Big)=1-\alpha$: la v.c. $\bar X_n$ cade, con probabilità $1-\alpha$, in un intervallo **fisso** attorno a $\theta$;
+- $P\Big(\bar X_n-z_{\alpha/2}\dfrac\sigma{\sqrt n}\le\theta\le\bar X_n+z_{\alpha/2}\dfrac\sigma{\sqrt n}\Big)=1-\alpha$: la quantità **fissa** $\theta$ è racchiusa tra due estremi **casuali** con probabilità $1-\alpha$.
+
+Dopo aver calcolato l'intervallo numerico $[L(\mathbf x),U(\mathbf x)]$ **non ha più senso** parlare di probabilità che contenga $\theta$: $\theta$ è una costante (incognita), quindi l'affermazione $\theta\in[L(\mathbf x),U(\mathbf x)]$ è o vera (probabilità 1) o falsa (probabilità 0). Il livello $1-\alpha$ si interpreta così: ripetendo l'esperimento campionario un numero elevatissimo di volte nelle stesse condizioni si ottengono tanti intervalli diversi, e circa il $100(1-\alpha)\%$ di essi contiene $\theta$.
+
+```{r simulazione-copertura, fig.cap="100 intervalli di confidenza al 95% per la media di una $N(0,1)$ ($n=25$, $\\sigma$ nota), calcolati su 100 campioni diversi (grafico illustrativo). Gli intervalli in rosso non contengono la vera media $\\mu=0$.", fig.height=4.6, out.width="75%"}
+set.seed(2026)
+mu <- 0; sigma <- 1; n <- 25; alpha <- 0.05
+z <- qnorm(1 - alpha / 2)
+medie <- replicate(100, mean(rnorm(n, mu, sigma)))
+
+df_ic <- data.frame(i = 1:100,
+                    lo = medie - z * sigma / sqrt(n),
+                    hi = medie + z * sigma / sqrt(n))
+df_ic$esito <- ifelse(df_ic$lo <= mu & mu <= df_ic$hi, "contiene mu", "non contiene mu")
+mean(df_ic$esito == "contiene mu")        # frazione di intervalli che contengono mu
+
+ggplot(df_ic, aes(y = i, colour = esito)) +
+  geom_segment(aes(x = lo, xend = hi, yend = i)) +
+  geom_vline(xintercept = mu, linetype = "dashed") +
+  scale_colour_manual(values = c("contiene mu" = col_principale,
+                                 "non contiene mu" = col_rifiuto)) +
+  labs(x = "estremi dell'intervallo", y = "campione", colour = NULL) +
+  theme(legend.position = "bottom")
+```
+
+### Ampiezza e criteri di ottimizzazione
+
+L'**ampiezza** (lunghezza) dell'intervallo casuale è la v.c. $D(\mathbf X)=U(\mathbf X)-L(\mathbf X)$. Due criteri guidano la scelta:
+
+1. a parità di livello $1-\alpha$, si cerca l'intervallo con **lunghezza attesa** $E(D(\mathbf X))$ minima;
+2. a parità di ampiezza attesa prescritta $d_0$, si determina la numerosità $n$ minima che garantisce il livello desiderato.
+
+## Il metodo della quantità pivotale
+
+::: {.definizione}
+**Quantità pivotale (pivot).** Dato un campione casuale $\mathbf X$ da $f(x;\theta)$, una v.c. $\nu(\mathbf X,\theta)$ è una quantità pivotale se
+
+1. è funzione sia del campione sia del parametro incognito $\theta$;
+2. la sua distribuzione è **completamente nota** e non dipende da $\theta$ (né da altri parametri incogniti).
+:::
+
+Il pivot **non è una statistica** (contiene $\theta$), ma la sua legge è priva di parametri incogniti. La procedura ha due passi:
+
+1. si individuano due percentili noti $\nu_L,\nu_U$ della distribuzione del pivot tali che $P(\nu_L\le\nu(\mathbf X,\theta)\le\nu_U)=1-\alpha$;
+2. se $\nu(\mathbf X,\theta)$ è **strettamente monotona** in $\theta$, si inverte la doppia disuguaglianza isolando $\theta$ al centro:
+$$1-\alpha=P(\nu_L\le\nu(\mathbf X,\theta)\le\nu_U)=P\big(L(\mathbf X)\le\theta\le U(\mathbf X)\big).$$
+
+**Altri pivot** (dati per buoni): se $T_n$ è lo stimatore ML di un parametro di *posizione* $\theta$, $T_n-\theta$ è pivotale; se $\theta$ è un parametro di *scala*, $T_n/\theta$ è pivotale.
+
+**Metodo della trasformazione integrale.** Per ogni v.c. continua con ripartizione $F(x;\theta)$ si ha $F(X_i;\theta)\sim U(0,1)$ (trasformazione integrale, data per buona).
+
+::: {.ricorda}
+La somma di $n$ v.c. $\text{Esp}(1)$ indipendenti è una $\text{Gamma}(n,1)$.
+:::
+
+::: {.dimostrazione}
+Sia $U=F(X_i;\theta)\sim U(0,1)$ e $W=-\log U$. Per $t\ge0$,
+$$P(W\le t)=P(-\log U\le t)=P(U\ge e^{-t})=1-e^{-t},$$
+che è la ripartizione di una $\text{Esp}(1)$. Quindi gli $n$ termini $-\log F(X_i;\theta)$ sono $\text{Esp}(1)$ indipendenti e
+$$-\sum_{i=1}^n\log F(X_i;\theta)\sim\text{Gamma}(n,1),$$
+una legge nota che non dipende da $\theta$: è una quantità pivotale.
+:::
+
+Il caso più importante è quello normale. Il grafico delle slide mostra l'area centrale della $N(0,1)$ pari a $1-\alpha$, delimitata dai quantili simmetrici $a=-z_{\alpha/2}$ e $b=z_{\alpha/2}$:
+
+```{r grafico-normale-area, fig.cap="Densità della $N(0,1)$ e area centrale $P(a\\le Z\\le b)=1-\\alpha$ (ricostruzione del grafico delle slide, con $\\alpha=0.05$).", fig.height=3.4, out.width="75%"}
+alpha <- 0.05
+z <- qnorm(1 - alpha / 2)
+x <- seq(-4, 4, length.out = 400)
+df_n <- data.frame(x = x, y = dnorm(x))
+
+ggplot(df_n, aes(x, y)) +
+  geom_area(data = subset(df_n, x >= -z & x <= z), fill = "grey80") +
+  geom_line(colour = col_principale, linewidth = 1) +
+  geom_vline(xintercept = c(-z, z), linetype = "dashed") +
+  annotate("text", x = 0, y = 0.17, parse = TRUE,
+           label = "P(list(a <= Z, Z <= b)) == 1 - alpha") +
+  scale_x_continuous(breaks = c(-z, z),
+                     labels = expression(a == -z[alpha / 2], b == z[alpha / 2])) +
+  labs(x = "z", y = "f(z)")
+```
+
+## Intervalli per popolazioni normali
+
+### Media con varianza $\sigma^2$ nota
+
+::: {.ricorda}
+Dalla Lezione 2, se $X\sim N(\mu,\sigma^2)$ allora $\bar X_n\sim N(\mu,\sigma^2/n)$, e standardizzando $Z=\dfrac{\bar X_n-\mu}{\sigma/\sqrt n}\sim N(0,1)$. Il quantile $z_{\alpha/2}=\Phi^{-1}(1-\alpha/2)$ lascia area $\alpha/2$ a destra, e per simmetria $-z_{\alpha/2}$ ha area $\alpha/2$ a sinistra.
+:::
+
+::: {.teorema}
+**IC per la media, $\sigma^2$ nota.**
+$$IC_\alpha(\mu)=\Big[\bar x_n-z_{\alpha/2}\frac\sigma{\sqrt n},\ \bar x_n+z_{\alpha/2}\frac\sigma{\sqrt n}\Big].$$
+:::
+
+::: {.dimostrazione}
+$Z$ è un pivot: è funzione del campione e di $\mu$, con legge $N(0,1)$ nota. Per i quantili simmetrici,
+$$P\Big(-z_{\alpha/2}\le\frac{\bar X_n-\mu}{\sigma/\sqrt n}\le z_{\alpha/2}\Big)=1-\alpha.$$
+Si isola $\mu$ in tre passi (tutte le operazioni sono su tutti e tre i membri):
+
+1. moltiplicare per $\sigma/\sqrt n>0$ (i versi non cambiano): $-z_{\alpha/2}\frac\sigma{\sqrt n}\le\bar X_n-\mu\le z_{\alpha/2}\frac\sigma{\sqrt n}$;
+2. sottrarre $\bar X_n$: $-\bar X_n-z_{\alpha/2}\frac\sigma{\sqrt n}\le-\mu\le-\bar X_n+z_{\alpha/2}\frac\sigma{\sqrt n}$;
+3. moltiplicare per $-1$ (i versi si invertono): $\bar X_n-z_{\alpha/2}\frac\sigma{\sqrt n}\le\mu\le\bar X_n+z_{\alpha/2}\frac\sigma{\sqrt n}$.
+
+La probabilità resta $1-\alpha$, e sostituendo $\bar X_n$ con $\bar x_n$ si ottiene l'intervallo osservato.
+:::
+
+**Ampiezza e numerosità.** L'ampiezza è $D=2z_{\alpha/2}\dfrac\sigma{\sqrt n}$: **costante** (non casuale) e decrescente in $n$. Per ottenere un'ampiezza al più $d_0$ si pone
+$$2z_{\alpha/2}\frac\sigma{\sqrt n}=d_0\ \Rightarrow\ \sqrt n=\frac{2z_{\alpha/2}\sigma}{d_0}\ \Rightarrow\ n=\Big(\frac{2z_{\alpha/2}\sigma}{d_0}\Big)^2=\frac{4z_{\alpha/2}^2\sigma^2}{d_0^2},$$
+arrotondando per eccesso all'intero successivo.
+
+### Media con varianza $\sigma^2$ incognita
+
+Si sostituisce $\sigma$ con $S_n$. Dalla Lezione 2,
+$$T=\frac{\bar X_n-\mu}{S_n/\sqrt n}=\frac{\sqrt n(\bar X_n-\mu)}{S_n}\sim t_{n-1}$$
+è una quantità pivotale (legge nota, senza $\mu$ né $\sigma$). La $t$ è simmetrica, quindi con $t_{\alpha/2,n-1}$ il punto della $t_{n-1}$ che lascia area $\alpha/2$ a destra, $P(-t_{\alpha/2,n-1}\le T\le t_{\alpha/2,n-1})=1-\alpha$. Con gli stessi tre passi algebrici del caso precedente:
+$$IC_\alpha(\mu)=\Big[\bar x_n-t_{\alpha/2,n-1}\frac{s_n}{\sqrt n},\ \bar x_n+t_{\alpha/2,n-1}\frac{s_n}{\sqrt n}\Big],\qquad s_n^2=\frac1{n-1}\sum_i(x_i-\bar x_n)^2.$$
+L'ampiezza è ora casuale (dipende da $S_n$).
+
+### Varianza $\sigma^2$ ($\mu$ incognita)
+
+Dalla Lezione 2, $\chi^2=\dfrac{(n-1)S_n^2}{\sigma^2}=\dfrac{n\hat\sigma_n^2}{\sigma^2}\sim\chi^2_{n-1}$ è una quantità pivotale. La $\chi^2$ è **asimmetrica**, quindi si scelgono due quantili $a$ e $b$ che lasciano $\alpha/2$ su ciascuna coda:
+$$a=\chi^2_{1-\alpha/2,\,n-1}\ (\text{area a sinistra }\alpha/2),\qquad b=\chi^2_{\alpha/2,\,n-1}\ (\text{area a destra }\alpha/2).$$
+
+::: {.teorema}
+**IC per la varianza.**
+$$IC_\alpha(\sigma^2)=\Big[\frac{(n-1)s_n^2}{\chi^2_{\alpha/2,\,n-1}},\ \frac{(n-1)s_n^2}{\chi^2_{1-\alpha/2,\,n-1}}\Big].$$
+:::
+
+::: {.dimostrazione}
+Da $P\Big(a\le\dfrac{(n-1)S_n^2}{\sigma^2}\le b\Big)=1-\alpha$. Tutti e tre i membri sono positivi, quindi:
+
+1. passando ai **reciproci** i versi si invertono: $\dfrac1b\le\dfrac{\sigma^2}{(n-1)S_n^2}\le\dfrac1a$;
+2. moltiplicando per $(n-1)S_n^2>0$: $\dfrac{(n-1)S_n^2}b\le\sigma^2\le\dfrac{(n-1)S_n^2}a$.
+
+Sostituendo $a$ e $b$ e il valore osservato $s_n^2$ si ha la formula.
+:::
+
+L'intervallo **non** è simmetrico attorno a $s_n^2$, perché la $\chi^2$ non è simmetrica.
+
+### Differenza tra le medie di due popolazioni normali indipendenti
+
+Siano $X_1,\dots,X_m\sim N(\mu_X,\sigma_X^2)$ e $Y_1,\dots,Y_n\sim N(\mu_Y,\sigma_Y^2)$ campioni indipendenti. Si stima $\mu_X-\mu_Y$ con $\bar X_m-\bar Y_n$.
+
+**Caso 1: varianze note.** La differenza è combinazione lineare di normali indipendenti, quindi normale; per linearità $E(\bar X_m-\bar Y_n)=\mu_X-\mu_Y$ e, per l'indipendenza dei due campioni,
+$$\operatorname{Var}(\bar X_m-\bar Y_n)=\operatorname{Var}(\bar X_m)+\operatorname{Var}(\bar Y_n)=\frac{\sigma_X^2}m+\frac{\sigma_Y^2}n.$$
+Standardizzando si ottiene il pivot
+$$Z=\frac{(\bar X_m-\bar Y_n)-(\mu_X-\mu_Y)}{\sqrt{\frac{\sigma_X^2}m+\frac{\sigma_Y^2}n}}\sim N(0,1),$$
+e con la stessa inversione del caso della media, con $d=\bar x_m-\bar y_n$,
+$$IC_\alpha(\mu_X-\mu_Y)=\Big[d-z_{\alpha/2}\sqrt{\tfrac{\sigma_X^2}m+\tfrac{\sigma_Y^2}n},\ d+z_{\alpha/2}\sqrt{\tfrac{\sigma_X^2}m+\tfrac{\sigma_Y^2}n}\Big].$$
+
+**Caso 2: varianze incognite ma uguali** ($\sigma_X^2=\sigma_Y^2=\sigma^2$). Si stima $\sigma^2$ con la varianza *congiunta* (*pooled*)
+$$S_p^2=\frac{(m-1)S_X^2+(n-1)S_Y^2}{m+n-2},$$
+media pesata (con i gradi di libertà) delle due varianze campionarie corrette: è non distorta, perché $E(S_p^2)=\frac{(m-1)\sigma^2+(n-1)\sigma^2}{m+n-2}=\sigma^2$.
+
+::: {.teorema}
+$$T=\frac{(\bar X_m-\bar Y_n)-(\mu_X-\mu_Y)}{S_p\sqrt{\frac1m+\frac1n}}\sim t_{m+n-2}.$$
+:::
+
+::: {.dimostrazione}
+Sia $U=\dfrac{(\bar X_m-\bar Y_n)-(\mu_X-\mu_Y)}{\sigma\sqrt{\frac1m+\frac1n}}$: per il caso 1, con $\sigma_X^2=\sigma_Y^2=\sigma^2$, $U\sim N(0,1)$.
+
+Sia $V=\dfrac{(m-1)S_X^2+(n-1)S_Y^2}\sigma^2=\dfrac{(m-1)S_X^2}{\sigma^2}+\dfrac{(n-1)S_Y^2}{\sigma^2}$. I due addendi sono $\chi^2_{m-1}$ e $\chi^2_{n-1}$ (Lezione 2) e indipendenti (campioni indipendenti). Moltiplicando le funzioni generatrici dei momenti, $(1-2t)^{-(m-1)/2}(1-2t)^{-(n-1)/2}=(1-2t)^{-(m+n-2)/2}$, quindi $V\sim\chi^2_{m+n-2}$.
+
+$U$ dipende dalle medie campionarie e $V$ dalle varianze campionarie; per l'indipendenza di media e varianza campionaria (Lezione 2) e dei due campioni, $U$ e $V$ sono indipendenti. Per la definizione di $t$,
+$$\frac{U}{\sqrt{V/(m+n-2)}}=\frac{(\bar X_m-\bar Y_n)-(\mu_X-\mu_Y)}{\sigma\sqrt{\frac1m+\frac1n}}\cdot\frac\sigma{S_p}=\frac{(\bar X_m-\bar Y_n)-(\mu_X-\mu_Y)}{S_p\sqrt{\frac1m+\frac1n}}\sim t_{m+n-2},$$
+perché $V/(m+n-2)=S_p^2/\sigma^2$ e $\sigma$ si elide.
+:::
+
+Invertendo il pivot,
+$$IC_\alpha(\mu_X-\mu_Y)=\Big[d-t_{\alpha/2,\,m+n-2}\,s_p\sqrt{\tfrac1m+\tfrac1n},\ d+t_{\alpha/2,\,m+n-2}\,s_p\sqrt{\tfrac1m+\tfrac1n}\Big].$$
+
+## Intervalli di confidenza asintotici
+
+Quando la distribuzione esatta del pivot non è ricavabile ma $n$ è grande, si sfruttano le proprietà asintotiche dello stimatore ML $T_n=\hat\theta_{ML}$ (Lezione 4, dato per buono):
+
+- se l'informazione di Fisher $I_n$ **non dipende da $\theta$**, $\sqrt{I_n}\,(T_n-\theta)\xrightarrow{d}N(0,1)$ è un pivot asintotico;
+- se $I_n(\theta)$ dipende da $\theta$, nei casi regolari si sostituisce $\theta$ con $T_n$ (informazione osservata $I_n(T_n)$): $\sqrt{I_n(T_n)}\,(T_n-\theta)\xrightarrow{d}N(0,1)$.
+
+Invertendo con gli stessi passaggi del caso normale (la costante positiva $1/\sqrt{I_n(T_n)}$ non cambia i versi),
+$$IC_\alpha(\theta)\simeq\Big[T_n-\frac{z_{\alpha/2}}{\sqrt{I_n(T_n)}},\ T_n+\frac{z_{\alpha/2}}{\sqrt{I_n(T_n)}}\Big].$$
+
+### Probabilità di successo $\theta$ (modello bernoulliano)
+
+Per il teorema del limite centrale (De Moivre-Laplace), con $E(X)=\theta$ e $\operatorname{Var}(X)=\theta(1-\theta)$,
+$$Z=\frac{\bar X_n-\theta}{\sqrt{\theta(1-\theta)/n}}\xrightarrow{d}N(0,1).$$
+
+**Approccio 1: inversione esatta della disuguaglianza.** Da $|Z|\le z_{\alpha/2}$, elevando al quadrato (entrambi i lati non negativi),
+$$(\bar X_n-\theta)^2\le z_{\alpha/2}^2\frac{\theta(1-\theta)}n=c_n\,\theta(1-\theta),\qquad c_n=\frac{z_{\alpha/2}^2}n.$$
+Sviluppando e riordinando, $\bar X_n^2-2\bar X_n\theta+\theta^2\le c_n\theta-c_n\theta^2$, cioè una disequazione di secondo grado in $\theta$:
+$$(1+c_n)\theta^2-(2\bar X_n+c_n)\theta+\bar X_n^2\le0.$$
+Il coefficiente di $\theta^2$ è positivo, quindi la disequazione vale **tra le due radici**. Il discriminante è
+$$(2\bar X_n+c_n)^2-4(1+c_n)\bar X_n^2=c_n^2+4c_n\bar X_n-4c_n\bar X_n^2=c_n\big[c_n+4\bar X_n(1-\bar X_n)\big]=d_n,$$
+e quindi
+$$IC_\alpha(\theta)=\Big[\frac{2\bar x_n+c_n-\sqrt{d_n}}{2(1+c_n)},\ \frac{2\bar x_n+c_n+\sqrt{d_n}}{2(1+c_n)}\Big].$$
+
+**Approccio 2: sostituzione nell'informazione osservata** (metodo pratico standard). Per il modello bernoulliano $I_n(\bar x_n)=\dfrac n{\bar x_n(1-\bar x_n)}$ (Lezione 4), cioè si sostituisce $\theta$ con $\bar X_n$ nel denominatore:
+$$Z=\frac{\bar X_n-\theta}{\sqrt{\bar X_n(1-\bar X_n)/n}}\xrightarrow{d}N(0,1),\qquad IC_\alpha(\theta)=\Big[\bar x_n-z_{\alpha/2}\sqrt{\tfrac{\bar x_n(1-\bar x_n)}n},\ \bar x_n+z_{\alpha/2}\sqrt{\tfrac{\bar x_n(1-\bar x_n)}n}\Big].$$
+
+### Intervalli dalla log-verosimiglianza (teorema di Wilks)
+
+::: {.teorema}
+**Teorema di Wilks** (dato per buono). Sotto condizioni di regolarità, con $T_n$ stimatore ML,
+$$-2\big[\log L(\theta)-\log L(T_n)\big]\xrightarrow{d}\chi^2_1.$$
+:::
+
+Fissato $1-\alpha$, la disuguaglianza $-2[\log L(\theta)-\log L(T_n)]\le\chi^2_{1,\alpha}$ equivale (dividendo per $-2$, che inverte il verso, e riordinando) a
+$$\log L(\theta)\ge\log L(T_n)-\tfrac12\chi^2_{1,\alpha}.$$
+L'intervallo è l'insieme dei $\theta$ la cui log-verosimiglianza sta entro $\frac12\chi^2_{1,\alpha}$ dal massimo. Per $1-\alpha=0.95$ il quantile è $\chi^2_{1,0.05}=3.84$, quindi $\frac12\chi^2_{1,0.05}=1.92\simeq2$.
+
+::: {.dimostrazione}
+Valore del quantile: se $W\sim\chi^2_1$ allora $W=Z^2$ con $Z\sim N(0,1)$, e $P(W\le c)=P(|Z|\le\sqrt c)=1-\alpha$ vale per $\sqrt c=z_{\alpha/2}$. Quindi $\chi^2_{1,\alpha}=z_{\alpha/2}^2$, e per $\alpha=0.05$: $1.96^2=3.8416\simeq3.84$.
+:::
+
+**Costruzione grafica**: sul grafico di $\log L(\theta)$ si traccia la retta orizzontale $y=\log L(T_n)-1.92$ (circa $-2$); le due intersezioni $(\theta_1,\theta_2)$ sono gli estremi dell'intervallo al $95\%$. Esempio con il campione bernoulliano delle lezioni precedenti ($n=10$, $\sum x_i=8$, $\hat\theta_{ML}=0.8$), confrontando i tre metodi:
+
+```{r wilks, fig.cap="Log-verosimiglianza bernoulliana ($n=10$, 8 successi) e intervallo al 95% dal teorema di Wilks (grafico illustrativo): gli estremi sono le intersezioni con la retta $\\log L(\\hat\\theta)-1.92$.", fig.height=3.6, out.width="80%"}
+n <- 10; xb <- 0.8; z <- qnorm(0.975)
+ll <- function(th) 8 * log(th) + 2 * log(1 - th)           # log-verosimiglianza
+soglia <- ll(xb) - qchisq(0.95, 1) / 2                     # log L(hat) - 1.92
+f <- function(th) ll(th) - soglia
+wilks <- c(uniroot(f, c(0.05, xb))$root, uniroot(f, c(xb, 0.999))$root)
+
+cn <- z^2 / n                                              # approccio 1
+dn <- cn * (cn + 4 * xb * (1 - xb))
+wilson <- c(2 * xb + cn - sqrt(dn), 2 * xb + cn + sqrt(dn)) / (2 * (1 + cn))
+wald   <- xb + c(-1, 1) * z * sqrt(xb * (1 - xb) / n)      # approccio 2
+
+round(rbind(`approccio 1` = wilson, `approccio 2` = wald, Wilks = wilks), 3)
+
+th <- seq(0.05, 0.99, length.out = 400)
+ggplot(data.frame(th = th, ll = ll(th)), aes(th, ll)) +
+  geom_line(colour = col_principale, linewidth = 1) +
+  geom_hline(yintercept = soglia, linetype = "dashed", colour = col_secondaria) +
+  geom_vline(xintercept = wilks, linetype = "dotted") +
+  geom_vline(xintercept = xb, colour = "grey60") +
+  labs(x = expression(theta), y = expression(log ~ L(theta)))
+```
+
+::: {.nota}
+Un'osservazione mia, non presente nelle slide: con sole 10 osservazioni gli approcci danno intervalli diversi, circa $[0.49,0.94]$ (approccio 1), $[0.55,1.05]$ (approccio 2) e $[0.50,0.96]$ (Wilks). L'approccio 2 sfora il limite 1 di una probabilità, mentre gli altri due restano in $[0,1]$: i metodi asintotici sono affidabili per $n$ grande.
+:::
+
+## Esempi ed esercizi
+
+### Esempio 1 (slide): media normale con $\sigma^2$ nota
+
+::: {.esempio}
+**Traccia.** $X\sim N(\theta,\sigma^2)$ con $\sigma^2=30$ ($\sigma\simeq5.48$). In un campione di $n=25$ si osserva $\bar x_n=165.64$. Calcolare l'IC al $95\%$ per $\theta$ ($z_{0.025}=1.96$).
+:::
+
+Errore standard: $\frac\sigma{\sqrt n}=\frac{5.48}5=1.096$. Margine di errore: $1.96\cdot1.096=2.148$. Quindi
+$$IC_{0.95}(\theta)=[165.64-2.148,\ 165.64+2.148]=[163.49,\ 167.79].$$
+
+### Esercizio 1: diametro dei bulloni ($\sigma^2$ nota)
+
+::: {.esempio}
+**Traccia.** Il diametro dei bulloni è $X\sim N(\mu,0.01)$ ($\sigma=0.1$ cm). Su $n=1000$ bulloni si misura $\bar x=1.2$ cm. (1) IC al $99\%$ per $\mu$; (2) ampiezza.
+:::
+
+Con $1-\alpha/2=0.995$ si ha $z_{0.005}=2.576$. Errore standard $\frac{0.1}{\sqrt{1000}}=0.003162$, margine $2.576\cdot0.003162=0.008146$:
+$$IC_{0.99}(\mu)=[1.2-0.008146,\ 1.2+0.008146]=[1.1919,\ 1.2081]\text{ cm},\qquad\text{ampiezza}=2\cdot0.008146=0.0163\text{ cm}.$$
+
+### Esercizio 2: peso dei pacchetti di caffè ($\sigma^2$ incognita)
+
+::: {.esempio}
+**Traccia.** $X\sim N(\mu,\sigma^2)$. Su $n=100$ pacchetti $\sum x_i=24800$ e $\sum x_i^2=6152900$. IC al $97\%$ per $\mu$.
+:::
+
+$\bar x=24800/100=248$. Con l'identità della Lezione 2,
+$$s_n^2=\frac1{n-1}\Big[\sum_ix_i^2-n\bar x^2\Big]=\frac1{99}\big[6152900-100\cdot248^2\big]=\frac{2500}{99}\simeq25.25,\qquad s_n\simeq5.025.$$
+Per $n-1=99$ gradi di libertà la $t$ è ben approssimata dalla normale: $t_{0.015,99}\simeq z_{0.015}=2.17$. Margine: $2.17\cdot\frac{5.025}{10}=1.090$, quindi
+$$IC_{0.97}(\mu)\simeq[246.91,\ 249.09].$$
+Con il quantile esatto della $t_{99}$ ($2.20$, calcolato sotto) l'intervallo è appena più largo, $[246.89,\,249.11]$.
+
+### Esercizio 3: semiconduttori e legame con la verifica di ipotesi
+
+::: {.esempio}
+**Traccia.** Su $n=81$ semiconduttori $\bar x=1.2$ e $s^2=0.4$ (popolazione normale). (1) IC al $95\%$ per $\mu$; (2) al livello $\alpha=0.05$, si può accettare $H_0:\mu=1.3$ contro $H_1:\mu\ne1.3$?
+:::
+
+Per $n-1=80$, $t_{0.025,80}\simeq z_{0.025}=1.96$. Errore standard $\frac{\sqrt{0.4}}9=0.0703$, margine $1.96\cdot0.0703=0.1377$:
+$$IC_{0.95}(\mu)=[1.2-0.1377,\ 1.2+0.1377]\simeq[1.06,\ 1.34].$$
+
+**Legame con il test.** Il valore $\mu_0=1.3$ cade nell'intervallo. Il legame è questo: $\mu_0\in IC_\alpha(\mu)$ equivale a $|\bar x-\mu_0|\le t_{\alpha/2,n-1}\frac s{\sqrt n}$, cioè $\Big|\frac{\bar x-\mu_0}{s/\sqrt n}\Big|\le t_{\alpha/2,n-1}$, ed è proprio la condizione in cui il test bilaterale sulla media, al livello $\alpha$, **non rifiuta** $H_0$. Quindi $H_0:\mu=1.3$ **non si rifiuta** al $5\%$ (più prudente di "accettare": il test non dimostra che $\mu=1.3$, dice solo che i dati sono compatibili con quel valore).
+
+### Esercizio 4: exit poll (proporzione, $\alpha=0.01$)
+
+::: {.esempio}
+**Traccia.** La frequenza relativa di voti per Bianchi è $\bar x_n=0.40$. IC al $99\%$ ($z_{0.005}=2.58$) nei casi (1) $n=40$ e (2) $n=400$. Commentare.
+:::
+
+Si usa l'approccio 2, $\bar x_n\pm z_{\alpha/2}\sqrt{\bar x_n(1-\bar x_n)/n}$ con $\bar x_n(1-\bar x_n)=0.24$:
+
+- $n=40$: margine $2.58\sqrt{0.24/40}=2.58\cdot0.0775=0.20$, quindi $IC_{0.99}(\theta)=[0.20,\ 0.60]$;
+- $n=400$: margine $2.58\sqrt{0.24/400}=2.58\cdot0.0245=0.063$, quindi $IC_{0.99}(\theta)\simeq[0.34,\ 0.46]$.
+
+**Commento.** Decuplicando $n$ l'ampiezza si riduce di un fattore $\sqrt{10}\simeq3.16$ (da $0.40$ a circa $0.126$), perché il margine è proporzionale a $1/\sqrt n$: più dati, stima più precisa.
+
+### Esercizio 5: proporzione di favorevoli e numerosità
+
+::: {.esempio}
+**Traccia.** Su 100 persone, 48 sono favorevoli ($\bar x=0.48$). (1) IC al $97\%$ ($z_{0.015}=2.17$); (2) $n$ tale che la varianza dello stimatore della proporzione sia $\le0.001$.
+:::
+
+**(1)** $\bar x(1-\bar x)=0.48\cdot0.52=0.2496$. Margine $2.17\sqrt{0.2496/100}=2.17\cdot0.04996=0.1084$:
+$$IC_{0.97}(\theta)=[0.48-0.1084,\ 0.48+0.1084]=[0.3716,\ 0.5884].$$
+**(2)** $\operatorname{Var}(\bar X_n)=\frac{\theta(1-\theta)}n$ e, sostituendo $\theta$ con la stima, $\frac{0.2496}n\le0.001\Rightarrow n\ge249.6$. Servono **almeno $n=250$** individui.
+
+### Esercizio 6: durata di due tipi di lampadine
+
+::: {.esempio}
+**Traccia.** Due campioni indipendenti da popolazioni normali con varianze incognite ma uguali. Tipo A: $n_A=14$, $\bar x_A=50$, $s_A=6$. Tipo B: $n_B=18$, $\bar x_B=35$, $s_B=9$. IC al $90\%$ per $\mu_A-\mu_B$.
+:::
+
+$d=50-35=15$. Varianza congiunta:
+$$s_p^2=\frac{13\cdot36+17\cdot81}{14+18-2}=\frac{468+1377}{30}=61.5,\qquad s_p=7.842.$$
+Con $30$ gradi di libertà e $\alpha/2=0.05$, $t_{0.05,30}=1.697$. Errore standard:
+$$s_p\sqrt{\tfrac1{14}+\tfrac1{18}}=\sqrt{61.5\cdot\tfrac{16}{126}}=\sqrt{7.8095}=2.7946.$$
+Margine $1.697\cdot2.7946=4.742$, quindi
+$$IC_{0.90}(\mu_A-\mu_B)=[15-4.742,\ 15+4.742]=[10.26,\ 19.74]\text{ ore}.$$
+L'intervallo non contiene 0: i dati indicano che le lampadine A durano mediamente di più.
+
+```{r verifica-esercizi}
+# Verifica con i quantili esatti (qnorm / qt)
+bulloni <- 1.2 + c(-1, 1) * qnorm(0.995) * 0.1 / sqrt(1000)
+caffe_z <- 248 + c(-1, 1) * qnorm(0.985)    * sqrt(2500 / 99) / 10
+caffe_t <- 248 + c(-1, 1) * qt(0.985, 99)   * sqrt(2500 / 99) / 10
+semic   <- 1.2 + c(-1, 1) * qt(0.975, 80)   * sqrt(0.4) / 9
+poll40  <- 0.40 + c(-1, 1) * qnorm(0.995) * sqrt(0.24 / 40)
+poll400 <- 0.40 + c(-1, 1) * qnorm(0.995) * sqrt(0.24 / 400)
+ex5     <- 0.48 + c(-1, 1) * qnorm(0.985) * sqrt(0.2496 / 100)
+lamp    <- 15 + c(-1, 1) * qt(0.95, 30) * sqrt(61.5 * (1/14 + 1/18))
+
+round(rbind(bulloni = bulloni, caffe_z = caffe_z, caffe_t = caffe_t,
+            semiconduttori = semic, poll_n40 = poll40, poll_n400 = poll400,
+            es5 = ex5, lampadine = lamp), 3)
+```
+
+## Riepilogo
+
+- Un **IC** di livello $1-\alpha$ è un intervallo casuale che contiene $\theta$ con probabilità $1-\alpha$. Dopo l'estrazione non ha senso parlare di probabilità: il livello si interpreta come frazione di intervalli (su infiniti campioni) che contengono $\theta$.
+- **Metodo del pivot**: si trova $\nu(\mathbf X,\theta)$ con legge nota, si prendono due percentili con probabilità $1-\alpha$ e si inverte (se $\nu$ è monotona in $\theta$).
+- **Media normale**: $\bar x\pm z_{\alpha/2}\frac\sigma{\sqrt n}$ ($\sigma$ nota); $\bar x\pm t_{\alpha/2,n-1}\frac s{\sqrt n}$ ($\sigma$ incognita). Numerosità per ampiezza $d_0$: $n=\big(\frac{2z_{\alpha/2}\sigma}{d_0}\big)^2$.
+- **Varianza**: $\Big[\frac{(n-1)s^2}{\chi^2_{\alpha/2,n-1}},\frac{(n-1)s^2}{\chi^2_{1-\alpha/2,n-1}}\Big]$ (non simmetrico).
+- **Differenza di medie**: $z$ con varianze note; $t_{m+n-2}$ con varianza congiunta $S_p^2$ se incognite e uguali.
+- **Asintotici**: $T_n\pm z_{\alpha/2}/\sqrt{I_n(T_n)}$; per una proporzione, approccio 1 (radici di una disequazione di secondo grado) o 2 ($\bar x\pm z\sqrt{\bar x(1-\bar x)/n}$); con Wilks, i $\theta$ con $\log L(\theta)\ge\log L(T_n)-\frac12\chi^2_{1,\alpha}$.
